@@ -1,0 +1,5 @@
+{
+  "title": "Decision",
+  "text": "Choose the smallest test whose result could change the decision. State the decision before collecting more data.",
+  "theme": "decisions"
+}

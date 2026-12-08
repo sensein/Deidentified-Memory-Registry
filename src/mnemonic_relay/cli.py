@@ -276,6 +276,54 @@ def cmd_release(a) -> int:
     raise MemoryFormatError("usage", f"unknown release action {a.action}")
 
 
+def cmd_global(a) -> int:
+    from . import registry as G
+    from .lint import format_findings, load_denylist
+    root = Path(a.root).resolve() if a.root else G.find_root()
+    denylist = load_denylist(a.denylist) if getattr(a, "denylist", None) else []
+    if a.action == "add":
+        if a.file and (a.title or a.text):
+            raise MemoryFormatError("usage", "give a file of cards, or --title and --text for one card, not both")
+        if a.file:
+            cards = G.cards_from(a.file)
+        elif a.title and a.text:
+            cards = [G.parse_card({"title": a.title, "text": a.text, **({"theme": a.theme} if a.theme else {})}, "card")]
+        else:
+            raise MemoryFormatError("usage", "give a file of cards, or --title and --text for one card")
+        written, skipped, findings = G.add(root, cards, denylist=denylist)
+        if findings:
+            print(format_findings(findings), end="", file=sys.stderr)
+        if any(f.level == "error" for f in findings):
+            print("nothing was added: fix the cards above and run the command again", file=sys.stderr)
+            return 1
+        for path in written:
+            print(path.relative_to(root).as_posix())
+        if skipped:
+            print(f"{len(skipped)} card(s) already in the global memory: skipped", file=sys.stderr)
+        if written:
+            print(f"added {len(written)} card(s). Next: commit {G.CARDS.as_posix()}/ on a new branch and open a pull request", file=sys.stderr)
+        return 0
+    if a.action == "check":
+        changes = Path(a.changes).read_text(encoding="utf-8") if a.changes else None
+        findings, new, total = G.check(root, changes=changes, author=a.author, maintainer=a.maintainer, denylist=denylist)
+        print(format_findings(findings, a.json), end="")
+        errors = sum(f.level == "error" for f in findings)
+        scope = f"{new} new card(s), " if changes is not None else ""
+        print(f"checked {scope}{total} card(s) in the pool: {errors} error(s), {len(findings) - errors} warning(s)", file=sys.stderr)
+        return 1 if errors else 0
+    if a.action == "build":
+        if a.check:
+            if G.is_current(root):
+                print(f"{G.GLOBAL.as_posix()} is up to date", file=sys.stderr)
+                return 0
+            print(f"{G.GLOBAL.as_posix()} is out of date: run `mnemonic-relay global build`", file=sys.stderr)
+            return 1
+        target, sha, count = G.build(root, a.out, force=a.force)
+        print(f"built {target}: {count} cards, sha256 {sha}", file=sys.stderr)
+        return 0
+    raise MemoryFormatError("usage", f"unknown global action {a.action}")
+
+
 def cmd_packet(a) -> int:
     from .packet import packet
     _print(packet(a.file, a.role, a.query, a.limit, releases=a.releases, allow_unpinned=a.allow_unpinned, allow_private=a.allow_private))
@@ -363,6 +411,19 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--title"); s.add_argument("--force", action="store_true"); s.add_argument("--strict", action="store_true")
     s.add_argument("--denylist"); s.add_argument("--reason"); s.add_argument("--allow-unpinned", action="store_true")
     s.set_defaults(fn=cmd_release)
+
+    s = sub.add_parser("global", help="add cards to the global memory, check them, or build it")
+    s.add_argument("action", choices=("add", "check", "build"))
+    s.add_argument("file", nargs="?", help="add: cards to add (JSON list of cards, or a shareable .memory file)")
+    s.add_argument("--title", help="add: title of one card"); s.add_argument("--text", help="add: text of one card")
+    s.add_argument("--theme", help="add: theme of that card"); s.add_argument("--root", help="repository folder (default: found from here)")
+    s.add_argument("--changes", help="check: output of `git diff --name-status --no-renames BASE...HEAD` for a pull request")
+    s.add_argument("--author", help="check: account name of the pull request's author")
+    s.add_argument("--maintainer", action="store_true", help="check: the author may change or remove existing cards")
+    s.add_argument("--denylist", help="file of terms that must not appear, one per line"); s.add_argument("--json", action="store_true")
+    s.add_argument("-o", "--out", help="build: write here instead of memory/global.memory"); s.add_argument("--force", action="store_true")
+    s.add_argument("--check", action="store_true", help="build: exit 1 if memory/global.memory is out of date, write nothing")
+    s.set_defaults(fn=cmd_global)
 
     s = sub.add_parser("packet", help="verify a release file and produce a context packet for one cue")
     s.add_argument("file"); s.add_argument("role"); s.add_argument("query"); s.add_argument("-k", "--limit", type=int, default=1)
