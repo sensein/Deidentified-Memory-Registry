@@ -98,21 +98,21 @@ Three lines of research support treating such a file as memory. An external stor
 
 ## 3.5 What the model guarantees
 
-The software's job is to make (3) hold in a way any reader can check. Proposition 1 states what follows when it does.
+The file is made by a fixed program from the shared state alone: $F = \mathrm{build}(S)$, with $S = \mathrm{clear}(\mathrm{gist}(P))$ as in (3). That one fact gives two guarantees.
 
-**Proposition 1.** Suppose a reader accepts a file $F$ only when rebuilding it from the shared state it contains gives the same file, that is, $F = \mathrm{build}(S_F)$, where $S_F$ is the shared items in $F$ together with the metadata and parameters recorded with them, such as the rank $r$ of the index. Then:
+::: {.proposition}
+**Proposition 1.** Let $\mathrm{build}$ and $\mathrm{recall}$ be fixed programs, and let $F = \mathrm{build}(S)$.
 
-**(a) Same file, same answer.** Any two readers that compute $\mathrm{recall}$ as specified return the same items from $F$ for every cue $q$.
+**(a) Same file, same answer.** Everyone who gives $F$ the same cue $q$ recalls the same items.
 
-**(b) Nothing beyond the shared state.** Two private histories $P$ and $P'$ that yield the same shared state $S$ yield the same file. If $P$ is treated as a random variable, $P \to S \to F$ is a Markov chain, and therefore $I(P; F) \le I(P; S)$, where $I$ denotes mutual information.
+**(b) Nothing beyond the shared state.** Two private states with the same shared state give the same file: if $S(P) = S(P')$, then $F(P) = F(P')$.
 
-*Proof.* **(a)** A reader computes $\mathrm{recall}(F, q)$ by scoring each shared item against the cue with the file's index and ranking the scores, breaking exact ties in a fixed order. Everything this needs is stored in $F$: the vocabulary, word weights and basis that define the index, and the vectors of the shared items. So $\mathrm{recall}(F, q)$ is a function of $F$ and $q$ alone, and two readers that compute the same function return the same items.
+*Proof.* **(a)** $\mathrm{recall}(F, q)$ is a fixed program applied to $F$ and $q$. The same inputs give the same output. **(b)** $F(P) = \mathrm{build}(S(P)) = \mathrm{build}(S(P')) = F(P')$, because $\mathrm{build}$ receives the same input in both cases. $\blacksquare$
+:::
 
-**(b)** The reader accepts $F$ only if $F = \mathrm{build}(S_F)$, and $\mathrm{build}$ is a deterministic procedure, so $F$ is a function of the shared state. If $P$ and $P'$ yield the same $S$, then $F = \mathrm{build}(S) = F'$. Because $F$ depends on $P$ only through $S$, the variables $P$ and $F$ are conditionally independent given $S$, which is the definition of the Markov chain $P \to S \to F$. The data-processing inequality [@cover2006elements, sec. 2.8] then gives $I(P; F) \le I(P; S)$. $\blacksquare$
+In plain words: someone who sees only the file cannot tell $P$ apart from any other private state with the same shared text. The file, including every number in its index, therefore reveals nothing about $P$ that $S$ does not already reveal. In the language of information theory, $P \to S \to F$ is a Markov chain, and the data-processing inequality gives $I(P; F) \le I(P; S)$ [@cover2006elements, sec. 2.8].
 
-In plain words: whatever the file reveals about the private history, the shared text already revealed. The software cannot make the file leak more than the person chose to write, and it cannot make that writing safe.
-
-Three remarks bound the result. First, readers use floating-point arithmetic, so two readers could rank two items differently only when their scores differ by less than the rounding error; the conformance tests check that this does not happen for the published cues. Second, a general-purpose reader checks the vocabulary, the word weights and every stored vector, but it does not recompute the basis of the index, because singular value decompositions differ between numerical libraries in sign and in the choice of directions when singular values are equal; it also accepts stored vectors within $10^{-4}$ of their recomputed values. A writer could therefore hide a small amount of information in the basis or in low-order digits. Part (b) holds exactly when the file is rebuilt with the reference implementation and compared byte for byte, which is what the release check does, and only in part for a file checked by a general-purpose reader alone. Third, the proposition concerns the contents of the file, not who distributes it, when, or to whom.
+Three remarks bound the result. First, (a) assumes that readers compute the same scores; readers written in different languages agree to six decimal places on every tested cue. Second, (b) needs $F$ to really be $\mathrm{build}(S)$. Rebuilding the file from the text it contains and comparing bytes confirms this. A reader that checks less, for instance one that does not recompute the basis of the index because numerical libraries choose signs and directions differently, gets a weaker guarantee: a writer could hide a little information in the basis or in low-order digits. Third, the proposition is about the contents of the file, not about who shares it, when or with whom.
 
 ## 3.6 What remains: the shared text
 
@@ -167,7 +167,7 @@ A reader accepts a file only if five checks pass.
 | Closed fit | refitting on the shipped texts gives the same vocabulary, and weights within $10^{-6}$ | an index trained on private text |
 | Pin | the file's hash is listed as published in the release registry, and a byte-for-byte rebuild from its reviewed rules matches it | files that skipped review, and the hidden bits of Proposition 1 |
 
-Proposition 1 rests on these checks. The byte-for-byte rebuild in the pin check establishes $F = \mathrm{build}(S_F)$ in full; replay and closed fit establish it for any reader except for the basis of the index, which readers do not recompute. None of these checks is a privacy guarantee. Together they show that the file contains its stated text and nothing hidden. Whether that text should have been shared is the owner's decision, $\mathrm{clear}$.
+Proposition 1 rests on these checks. The byte-for-byte rebuild in the pin check establishes $F = \mathrm{build}(S)$ in full; replay and closed fit establish it for any reader except for the basis of the index, which readers do not recompute. None of these checks is a privacy guarantee. Together they show that the file contains its stated text and nothing hidden. Whether that text should have been shared is the owner's decision, $\mathrm{clear}$.
 
 ## 5.4 Interoperability and use by others
 
@@ -218,6 +218,6 @@ The final pass rated the risk from combination as high. No rule names anyone, ye
 
 A person's memory has two parts that travel differently. The record of what happened identifies them and the people around them. What they learned can be stated so that it identifies no one. The model in Section 3 names the step between the two, $S = \mathrm{clear}(\mathrm{gist}(P))$, and Proposition 1 shows that a file built from $S$ alone is a function of $S$: every reader recalls the same items from it, and it reveals nothing about the private history that the shared text does not. The open questions are empirical: how much of a working practice survives the step, and whether people and agents who share it decide better.
 
-**Software availability.** Source code, specifications and the example edition are at <https://github.com/sensein/Deidentified-Memory-Registry>. The code is released under the MIT License and the example memory file under CC0.
+**Software availability.** The registry, with the uploaded memories, the global memory file and the checks that build it, is at <https://github.com/sensein/Deidentified-Memory-Registry>, released under CC0. The full toolkit described in Section 5, with its Python and JavaScript readers, specifications and tests, is preserved in that repository's history.
 
 **AI disclosure.** Perplexity Computer assisted in drafting, coding and testing the first version. Claude Code assisted in restructuring the software and revising this draft, and its references were checked against publisher and index records. This is a draft for author review and has not been submitted.
