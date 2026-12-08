@@ -22,5 +22,6 @@ SOFTWARE.
 
 ---
 
-Released memory files and example data under releases/ and examples/ are
-dedicated to the public domain under CC0 1.0; see releases/LICENSE.
+The memories in memories/ and the file global.memory are dedicated to the
+public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/legalcode

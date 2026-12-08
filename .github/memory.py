@@ -42,6 +42,7 @@ LIMITS = {"title": (8, 80), "text": (40, 320)}  # at most (words, characters)
 SIMILAR = 0.9  # word overlap at which two memories count as near copies
 MAX_TERMS, MAX_RANK, MAX_CELLS, MAX_SIDE = 4096, 128, 2_000_000, 1024  # what one dot-memory/0.1 file holds
 MEMBERS = ("format", "snapshot_json", "rows_json", "space_json", "vectors_f32le", "sha256")
+ROUNDING = 1e-6  # how far another machine's numbers may differ from this machine's build
 TOKEN = re.compile(r"[A-Za-z0-9]+")
 TYPOGRAPHY = {chr(c) for c in (0x2018, 0x2019, 0x201C, 0x201D, 0x2013, 0x2014, 0x2026)}  # curly quotes, dashes, ellipsis
 BOT = "41898282+github-actions[bot]@users.noreply.github.com"
@@ -382,7 +383,8 @@ def collect(root: Path) -> list[dict]:
 
 
 def fit(texts: list[str], ids: list[str] | None = None):
-    """The embedding layer, fitted on the memories alone: vocabulary, word weights, basis, one unit vector per memory."""
+    """The embedding layer, fitted on the memories alone: vocabulary, word weights, basis, one unit vector per memory.
+    Also returns the singular values, which say which directions another machine may turn into each other."""
     import numpy as np
     counts = [Counter(tokenize(t)) for t in texts]
     frequency = Counter()
@@ -406,19 +408,24 @@ def fit(texts: list[str], ids: list[str] | None = None):
     if lost:
         sys.exit(f"memory {', '.join(lost)} has no direction in the embedding layer: it shares too few words with the others")
     space = {"method": "ascii-count-smoothidf-svd-f32/1", "vocab": vocab, "idf": b64(idf), "basis": b64(basis), "k": len(basis)}
-    return space, projected / norms
+    return space, projected / norms, [float(x) for x in singular]
 
 
-def build_bytes(root: Path) -> bytes:
+def build(root: Path) -> tuple[bytes, list[float]]:
+    """global.memory as bytes, and the singular values behind its basis."""
     records = collect(root)
     snapshot = {"format": "personal-memory/1.0", "provider": "registry", "owner": "unspecified", "snapshot_date": "2000-01-01",
                 "visibility": "public_candidate", "records": records, "relations": [], "external_reference_ids": []}
-    space, vectors = fit([r["text"] for r in records], [r["id"] for r in records])
+    space, vectors, singular = fit([r["text"] for r in records], [r["id"] for r in records])
     members = {"format": "dot-memory/0.1", "snapshot_json": canonical(snapshot),
                "rows_json": canonical([[r["id"], sha256(r["text"].encode("utf-8"))] for r in records]),
                "space_json": canonical(space), "vectors_f32le": b64(vectors)}
     members["sha256"] = {k: sha256(base64.b64decode(v) if k == "vectors_f32le" else v.encode("utf-8")) for k, v in members.items() if k != "format"}
-    return (canonical(members) + "\n").encode("utf-8")
+    return (canonical(members) + "\n").encode("utf-8"), singular
+
+
+def build_bytes(root: Path) -> bytes:
+    return build(root)[0]
 
 
 # -- reading global.memory, with nothing but Python -------------------------------------------
@@ -479,12 +486,13 @@ def search(g: dict, cue: str, limit: int = 3) -> list[tuple[float, dict]]:
 
 def verify(root: Path) -> tuple[bool, str]:
     """Is global.memory the build of memories/? Exact bytes, or the same file up to rounding on another machine:
-    the same memories, rows and vocabulary, and numbers that differ from this machine's build only in the last digits."""
+    the same memories, rows and vocabulary, and every number within ROUNDING of this machine's build. Basis rows may
+    turn into each other only where their singular values are equal, because there any turn is an equally good build."""
     import numpy as np
     path = root / OUTPUT
     if not path.is_file():
         return False, f"{OUTPUT} is missing; run: python3 .github/memory.py build"
-    fresh = build_bytes(root)
+    fresh, singular = build(root)
     if path.read_bytes() == fresh:
         return True, f"{OUTPUT} is exactly the build of {FOLDER}/"
     try:
@@ -500,13 +508,22 @@ def verify(root: Path) -> tuple[bool, str]:
     array = lambda text: np.frombuffer(base64.b64decode(text), "<f4").astype(float)
     k = mine["k"]
     theirs, ours, vectors = array(space["basis"]).reshape(k, -1), array(mine["basis"]).reshape(k, -1), np.array(published["vectors"])
-    same = (np.allclose(array(space["idf"]), array(mine["idf"]), rtol=0, atol=1e-6)
-            and np.allclose(np.linalg.norm(theirs, axis=1), 1, rtol=0, atol=1e-4)
-            and np.allclose(np.linalg.svd(theirs @ ours.T, compute_uv=False), 1, rtol=0, atol=1e-4)
-            and np.allclose(np.linalg.norm(vectors, axis=1), 1, rtol=0, atol=1e-4))
+    groups, start = [], 0  # runs of basis rows with equal singular values
+    for i in range(1, k + 1):
+        if i == k or singular[i - 1] - singular[i] > ROUNDING * singular[0]:
+            groups.append(list(range(start, i)))
+            start = i
+    same = np.allclose(array(space["idf"]), array(mine["idf"]), rtol=ROUNDING, atol=ROUNDING)
+    for g in groups if same else []:
+        turn = theirs[g] @ ours[g].T
+        same = (np.max(np.abs(theirs[g] - turn @ ours[g])) <= ROUNDING
+                and np.allclose(np.linalg.svd(turn, compute_uv=False), 1, rtol=0, atol=ROUNDING)
+                and (len(g) > 1 or np.max(np.abs(theirs[g] - ours[g])) <= ROUNDING))
+        if not same:
+            break
     if same:
         replay = np.array([embed(published, r["text"]) for r in published["records"]])
-        same = bool(np.max(np.abs(replay / np.linalg.norm(replay, axis=1, keepdims=True) - vectors)) < 1e-4)
+        same = bool(np.max(np.abs(replay / np.linalg.norm(replay, axis=1, keepdims=True) - vectors)) <= ROUNDING)
     if same:
         return True, f"{OUTPUT} is the build of {FOLDER}/; its numbers differ from this machine's only by rounding"
     return False, f"{OUTPUT} holds the right memories, but its embedding layer does not match them"
@@ -607,9 +624,41 @@ def selftest() -> None:
         assert "only by rounding" in tampered(lambda m: (m.update(vectors_f32le=nudge(m["vectors_f32le"])),
                                                          space_with(m, basis=lambda s: nudge(s["basis"]))))[1], "rounding is fine"
         assert not tampered(lambda m: m.update(rows_json=canonical(json.loads(m["rows_json"])[::-1])))[0], "swapped rows"
+        try:
+            load(a / OUTPUT)
+            raise AssertionError("a reader must refuse rows that do not match the memories")
+        except ValueError:
+            pass
         assert not tampered(lambda m: space_with(m, basis=lambda s: nudge(s["basis"], 25.0, last=True)))[0], "stretched basis"
         assert not tampered(lambda m: m.update(note="Uploaded by someone"))[0], "an extra member"
         assert not tampered(lambda m: m["sha256"].pop("rows_json"), sums=False)[0], "a layer without its checksum"
+        assert not tampered(lambda m: m.update(vectors_f32le=nudge(m["vectors_f32le"], 1 + 2e-4, last=True)))[0], "moved vectors"
+
+        def turned(members):  # turn the first two basis rows into each other, and the vectors with them
+            space, k = json.loads(members["space_json"]), json.loads(members["space_json"])["k"]
+            rows, cos, sin = floats(space["basis"]), math.cos(0.3), math.sin(0.3)
+            m = len(rows) // k
+            first, second = rows[:m], rows[m:2 * m]
+            rows[:2 * m] = [cos * x - sin * y for x, y in zip(first, second)] + [sin * x + cos * y for x, y in zip(first, second)]
+            vectors = floats(members["vectors_f32le"])
+            for i in range(0, len(vectors), k):
+                x, y = vectors[i], vectors[i + 1]
+                vectors[i], vectors[i + 1] = cos * x - sin * y, sin * x + cos * y
+            pack = lambda values: base64.b64encode(struct.pack(f"<{len(values)}f", *values)).decode("ascii")
+            space["basis"] = pack(rows)
+            members.update(space_json=canonical(space), vectors_f32le=pack(vectors))
+        assert not tampered(turned)[0], "a turned basis"
+
+        def flipped(members):  # flip the sign of the first basis row, and the vectors with it: the same search, another file
+            space, k = json.loads(members["space_json"]), json.loads(members["space_json"])["k"]
+            rows, vectors = floats(space["basis"]), floats(members["vectors_f32le"])
+            m = len(rows) // k
+            rows[:m] = [-x for x in rows[:m]]
+            vectors[::k] = [-x for x in vectors[::k]]
+            pack = lambda values: base64.b64encode(struct.pack(f"<{len(values)}f", *values)).decode("ascii")
+            space["basis"] = pack(rows)
+            members.update(space_json=canonical(space), vectors_f32le=pack(vectors))
+        assert not tampered(flipped)[0], "a flipped basis row"
         (a / OUTPUT).write_bytes(build_bytes(a))
 
         # an issue offers memories; the maintainer's label adds exactly the ones checked

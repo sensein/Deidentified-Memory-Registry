@@ -17,6 +17,8 @@ body:
 
         Write lessons anyone could follow, not stories. Leave out names, places, dates, numbers, links, emails and handles. The full rules are in the README.
 
+        **This issue is public as soon as you submit it, and so is any memory the bot refuses.** Check your file first with the command in the README.
+
         After you submit, a bot checks the memories and replies here. If it finds a problem, edit this issue and it checks again. When a maintainer adds the `approved` label, the bot puts the memories into `global.memory`.
   - type: textarea
     id: memories
@@ -34,5 +36,5 @@ body:
           required: true
         - label: I wrote these memories, and I dedicate them to the public domain under CC0 1.0.
           required: true
-        - label: I understand that this issue is public and shows my GitHub account.
+        - label: I understand that this issue, its edits and every memory in it are public, and that it shows my GitHub account.
           required: true
