@@ -16,5 +16,5 @@
   },
   "engines": { "node": ">=18" },
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/sensein/Mnemonic-Relay.git" }
+  "repository": { "type": "git", "url": "https://github.com/sensein/Deidentified-Memory-Registry.git" }
 }

@@ -32,9 +32,9 @@ dev = ["pytest>=7", "jsonschema>=4.18", "mcp>=1.0"]
 mnemonic-relay = "mnemonic_relay.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/sensein/Mnemonic-Relay"
-Issues = "https://github.com/sensein/Mnemonic-Relay/issues"
-Specification = "https://github.com/sensein/Mnemonic-Relay/tree/main/spec"
+Homepage = "https://github.com/sensein/Deidentified-Memory-Registry"
+Issues = "https://github.com/sensein/Deidentified-Memory-Registry/issues"
+Specification = "https://github.com/sensein/Deidentified-Memory-Registry/tree/main/spec"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -106,9 +106,9 @@ dotmemory.py release.py team.py reader.mjs   deprecated shims for the prototype'
 
 ## Status
 
-Version 0.2.0, alpha. The format identifiers (`dot-memory/0.1`, `personal-memory/1.0`,
+Version 0.2.0, alpha. See `docs/HANDOFF.md` for the state of the work. The format identifiers (`dot-memory/0.1`, `personal-memory/1.0`,
 `ascii-count-smoothidf-svd-f32/1`) are frozen; the published edition's bytes have not changed
-since the prototype. See `CHANGELOG.md` and `docs/HANDOFF.md` for what is done and what is next.
+since the prototype. See `CHANGELOG.md` for what changed.
 
 ## License and citation
 

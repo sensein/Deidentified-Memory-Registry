@@ -1,0 +1,74 @@
+{
+  "file": "releases/team-practice/team-practice.memory",
+  "sha256": "b6830dc54ad43407b833452f8392f8f28229f64dce133ba554d786b28eebf33a",
+  "space_id": "0badfc52dcf7fa34e6b2c7bb8f8b609b2bb67965a55613498178be2806f178f2",
+  "limit": 3,
+  "queries": [
+    {
+      "query": "smallest test decision",
+      "expected": [
+        [
+          "r02",
+          0.9858558769370599
+        ]
+      ]
+    },
+    {
+      "query": "observation inference unverified",
+      "expected": [
+        [
+          "r01",
+          0.9949815080562999
+        ]
+      ]
+    },
+    {
+      "query": "permission publish audience",
+      "expected": [
+        [
+          "r03",
+          0.9917547501014424
+        ]
+      ]
+    },
+    {
+      "query": "handoff changed open role",
+      "expected": [
+        [
+          "r04",
+          0.9900152142597984
+        ],
+        [
+          "r06",
+          0.17322896209551553
+        ]
+      ]
+    },
+    {
+      "query": "units definitions conditions",
+      "expected": [
+        [
+          "r05",
+          0.9906899356015336
+        ]
+      ]
+    },
+    {
+      "query": "earlier reasoning conclusion changed",
+      "expected": [
+        [
+          "r06",
+          0.987554231179963
+        ],
+        [
+          "r04",
+          0.14872122116545677
+        ]
+      ]
+    },
+    {
+      "query": "zzznomatch",
+      "expected": []
+    }
+  ]
+}
