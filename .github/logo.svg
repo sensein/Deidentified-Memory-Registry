@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="t">
+  <title id="t">Deidentified Memory Registry: many memories, one index, no names</title>
+  <g stroke="#94a3b8" stroke-width="3" stroke-linecap="round">
+    <line x1="64" y1="40" x2="64" y2="27"/>
+    <line x1="84.8" y1="52" x2="96" y2="45.5"/>
+    <line x1="84.8" y1="76" x2="96" y2="82.5"/>
+    <line x1="64" y1="88" x2="64" y2="101"/>
+    <line x1="43.2" y1="76" x2="32" y2="82.5"/>
+    <line x1="43.2" y1="52" x2="32" y2="45.5"/>
+  </g>
+  <g fill="#e0e7ff" stroke="#4338ca" stroke-width="3">
+    <circle cx="64" cy="18" r="9"/>
+    <circle cx="103.8" cy="41" r="9"/>
+    <circle cx="103.8" cy="87" r="9"/>
+    <circle cx="64" cy="110" r="9"/>
+    <circle cx="24.2" cy="87" r="9"/>
+    <circle cx="24.2" cy="41" r="9"/>
+  </g>
+  <circle cx="64" cy="64" r="24" fill="#0f766e"/>
+  <g fill="#ffffff">
+    <circle cx="55" cy="55" r="2.8"/><circle cx="64" cy="55" r="2.8"/><circle cx="73" cy="55" r="2.8" opacity="0.55"/>
+    <circle cx="55" cy="64" r="2.8" opacity="0.55"/><circle cx="64" cy="64" r="2.8"/><circle cx="73" cy="64" r="2.8"/>
+    <circle cx="55" cy="73" r="2.8"/><circle cx="64" cy="73" r="2.8" opacity="0.55"/><circle cx="73" cy="73" r="2.8"/>
+  </g>
+</svg>
