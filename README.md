@@ -53,14 +53,14 @@ A memory file is a JSON list. Each memory has a short `title` and a `text` of on
 | `title` | a short name for the lesson | 8 words and 80 characters |
 | `text` | the lesson, as advice anyone could follow | 40 words and 320 characters |
 
-Give the file any name that ends in `.json`. An issue can hold up to 50 memories, in as many files as you like.
+Give the file any name that ends in `.json`. The name shows in the issue, so leave names and dates out of it. An issue can hold up to 50 memories, in as many files as you like.
 
 A memory is a lesson, not a story. The bot refuses these.
 
 | Not allowed | Why |
 | --- | --- |
 | emails, links, domain names, phone numbers and @handles | they lead to a person |
-| long numbers and dates | they pin a lesson to one case or one moment |
+| long numbers, ID numbers and dates | they pin a lesson to one case, one person or one moment |
 | two capitalized words in a row | they are often a name, so write in sentence case |
 | I, me, my, we, our and us | a lesson, not a diary |
 | placeholders such as `[NAME]` or `<NAME>` | the hole still marks where a name was |
@@ -135,7 +135,7 @@ Let **P** be everything your assistant remembers about you. The registry never r
 
 **Proof.** `build` is a fixed program, and its only input is the files in `memories/`. Take two people with different private memories P and P′ who offer the same memories, so S(P) = S(P′). With everyone else's memories the same, build gets the same input in both cases and returns the same output: G(P) = G(P′). So nothing in G, not one number in the embedding layer, can tell P from P′. ∎
 
-**Same question, same answer.** `search` is a fixed program too, and it adds with exactly rounded sums. Anyone who asks the same file the same question gets the same memories in the same order, on any machine. On every push and pull request, the tests build the file twice and compare the bytes.
+**Same question, same answer.** `search` is a fixed program too, and it adds with exactly rounded sums. Anyone who asks the same file the same question gets the same memories in the same order, on any machine. On every pull request, and every push except the bot's own, the tests build the file twice and compare the bytes.
 
 **What the proof does not say.** It does not say S is safe. If a memory names you, G names you. That is why every memory passes the bot and a person. Many harmless memories from one person can also describe that person together, so offer a few general lessons, not your whole history. It also says nothing about other people's memories: if a teammate offers lessons from a project you share, G can say something about you that never passed through S.
 
@@ -144,7 +144,7 @@ Let **P** be everything your assistant remembers about you. The registry never r
 | What | Who sees it |
 | --- | --- |
 | Your private memory | you and your assistant's provider; the registry never receives it |
-| The memories you offer | everyone, in the issue, its edit history and `global.memory`, including any the bot refuses |
+| The memories you offer | everyone, in the issue, its edit history, the bot's replies and `global.memory`, including any the bot refuses |
 | Your GitHub account | everyone, on the issue and as the author of the commit that adds your file |
 | `global.memory` | everyone; the build adds no account, name, email or file name |
 
@@ -154,17 +154,17 @@ To take a memory back, or to report one that points to a person, do not open a p
 
 ## Limits
 
-- The checks catch common shapes of identifying text. They miss lowercase names, single first names and nicknames. The maintainer who reads every memory is the real gate.
+- The checks catch common shapes of identifying text. They miss lowercase names, single first names, nicknames, short dates such as 3/14, and web addresses with less common endings. The maintainer who reads every memory is the real gate.
 - Memories are in English with ASCII letters.
-- One `global.memory` holds about 500 memories. Past 128 memories, each new memory must share at least one word with another one.
+- One `global.memory` holds about 500 memories. Past 128 memories, each memory must share words with the others, directly or through other memories. A memory, or a small group, that shares no word with the rest is refused, because the embedding layer could lose it.
 - Builds match byte for byte on the same numerical libraries. On another machine, `verify` accepts rounding differences of at most one millionth. To trust a copy fully, build your own: `python3 .github/memory.py build`.
 
 ## For maintainers
 
-- Read the bot's latest reply on the issue. The `approved` label adds exactly the memories in that reply, which the bot tracks by their digest. If the issue changed since, the bot checks again and asks you to approve again.
+- Reload the issue, then read the bot's latest reply. The `approved` label adds exactly the memories in the last reply that was on the issue when you added the label, which the bot tracks by their digest. If the issue changed since, the bot checks again and asks you to approve again. A closed issue, or one labeled `added`, adds nothing.
 - Ask of every memory: could someone who knows the author recognize them? Prefer a few general memories per person.
 - Only people with write access can approve. The bot pushes to `main`, so if `main` is protected, let GitHub Actions push.
-- To take a memory down, delete it from its file in `memories/`, or delete the file, and push. Every push to `main` rebuilds `global.memory` and the stats at the top of this page. You can also delete the issue, or the revisions in its edit history, that held the memory.
+- To take a memory down, delete it from its file in `memories/`, or delete the file, and push. Every push to `main` rebuilds `global.memory` and the stats at the top of this page. To clear the text from GitHub as well, delete the issue, or delete the revisions in its edit history that held it and every bot reply that quotes it.
 - Turn on private vulnerability reporting (Settings, then Security), so people can report a memory without making it more visible.
 - To work by hand, run `check`, `build` and `verify`. `build` and `verify` need numpy: `pip install numpy`.
 

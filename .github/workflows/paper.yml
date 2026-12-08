@@ -1,7 +1,8 @@
 name: paper
 
 # Builds the paper's PDF in the Journal of Open Source Software format and saves it as paper/paper.pdf,
-# so it can be read on GitHub. A push made with the workflow's own token starts no new run, so this cannot loop.
+# so it can be read on GitHub. The build runs a third-party action, so that job can only read the repository;
+# a second job saves the PDF. A push made with the workflow's own token starts no new run, so this cannot loop.
 
 on:
   push:
@@ -11,16 +12,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: paper-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   paper:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    concurrency:
-      group: paper-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build the draft PDF in the Journal of Open Source Software format
         uses: openjournals/openjournals-draft-action@master
         with:
@@ -30,6 +32,18 @@ jobs:
         with:
           name: paper
           path: paper/paper.pdf
+
+  save:
+    needs: paper
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: paper
+          path: paper
       - name: Save the PDF next to the paper
         run: |
           git config user.name "github-actions[bot]"
@@ -43,6 +57,11 @@ jobs:
           for attempt in 1 2 3; do
             git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep $((attempt * 5))
-            git pull -q --rebase origin "$GITHUB_REF_NAME" || break
+            git fetch -q origin "$GITHUB_REF_NAME" || break
+            if ! git diff --quiet HEAD~1 FETCH_HEAD -- paper/paper.md paper/paper.bib; then
+              echo "The paper changed since this run started, so a newer run saves its PDF."
+              exit 0
+            fi
+            git rebase -q FETCH_HEAD || break
           done
           echo "::warning::Could not save paper/paper.pdf on $GITHUB_REF_NAME. It is still attached to this run as an artifact."
