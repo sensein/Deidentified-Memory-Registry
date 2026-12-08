@@ -82,9 +82,19 @@ Independent Python and JavaScript readers agree on the top card for all role cue
 
 Neither source identifiers nor a private-trained encoder travel with this release. This matters because embeddings can reveal the text used to create them [8]; our encoder, being linear and small, reveals it more directly, and we therefore treat vectors as text, never as a redaction layer. Generalization also costs information: a reviewer can trace an answer to a released rule but cannot audit the original private episode. The file is not proof of anonymity; its distributor or a distinctive combination of practices could still suggest an identity, and a file once shared cannot be recalled.
 
-### 9. Status
+### 9. Status: first use on real material
 
-The published edition is the one described above, six cards. The authors’ own exports from Claude, Perplexity and Lovable had not been imported when this draft was written; importing them is the first use of the pipeline on real material, and the counts it yields (records imported, redactions made, cards kept) will be reported in a revision together with the worksheet statistics proposed in Section 8. The repository that hosts the software has been renamed since the first draft; the format identifiers inside files do not change for that reason.
+The published edition is the one described above, six cards. After this draft's methods were in place, the first author's own memory packages were imported: the knowledge pages and memory records exported by Perplexity Computer, and the project memory package exported by Lovable. The counts below are the pipeline's measurements on that material; the records themselves stay on the author's machine.
+
+| step | count |
+| --- | --- |
+| records imported (Perplexity pages and records; Lovable project summaries) | 378 (363; 15) |
+| records that are facts about people, organizations, places or events, set aside before drafting | 64 |
+| records sent to drafting | 314 |
+| lint findings on the raw import (dates, capitalized names, length, instruction-shaped text, URLs, numbers, emails) | 1,243 across 307 records |
+| redaction placeholders inserted by the mechanical pass | 2,418 (names 1,489; dates 598; amounts 184; URLs 66; numbers 38; emails 37) |
+
+Two observations already follow. First, the raw material is overwhelmingly biography: identities, roles, projects, counterparties and events make up most records, and only a minority describe how the person works. The pipeline's job is to find that minority. Second, mechanical redaction touched nearly every record and still left each one recognizable as a story; that is the empirical case for keeping $A$ a human operation. The proposal step (an assistant drafting candidate cards for the author to accept or reject) and the author's decisions are reported in the next revision together with the worksheet statistics proposed in Section 8. The repository that hosts the software has been renamed since the first draft; the format identifiers inside files do not change for that reason.
 
 ### References
 
