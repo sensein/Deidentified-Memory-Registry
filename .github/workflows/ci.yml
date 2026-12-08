@@ -26,7 +26,7 @@ jobs:
       - name: Release editions reproduce byte for byte and match their pins
         run: |
           mnemonic-relay release verify
-          sha256sum -c releases/team-practice/team-practice.memory.sha256
+          (cd releases/team-practice && sha256sum -c team-practice.memory.sha256)
           mnemonic-relay release build team-practice --force
           git diff --exit-code -- releases/
       - name: Released records pass the lint with no findings
