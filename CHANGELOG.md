@@ -26,6 +26,13 @@ describes (sha256 `b6830dc5…`), and both readers return the same rankings as b
 - JavaScript reader split into `js/core.mjs`, `js/node.mjs`, `js/browser.mjs`; browser demo;
   `node --test` suite.
 - Specification set under `spec/`, docs under `docs/`, CI across Python 3.10–3.13 and Node 18–22.
+- `import markdown`: reads Markdown knowledge and record packages, such as the memory packages
+  Perplexity and Lovable export. Kinds come from front matter, dotted file names or collection
+  folders; large files are split at second-level headings; source trees are excluded by default.
+- `review compile` accepts `extra_cards`, so one reviewed record can yield several cards.
+- Paper rewritten as "De-identified Memory": a model of state, memory and photographic memory
+  with three equations, Figure 1 and a proposition with proof; a verified bibliography
+  (`paper/paper.bib`) rendered by pandoc citeproc; `paper/build.sh` builds the PDF.
 
 ### Changed
 - Repository restructured (src layout). `dotmemory.py`, `release.py`, `team.py` and `reader.mjs`
