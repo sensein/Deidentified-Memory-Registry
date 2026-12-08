@@ -85,8 +85,8 @@ releases/               reviewed editions as data (cards.json + release.json), b
 examples/               synthetic fixture used by both test suites
 spec/                   CONTAINER, SNAPSHOT, ENCODER, RELEASE-PROFILE, INTEROP, CONFORMANCE, schemas
 docs/                   privacy and threat model, import guide, review guide, integrations, FAQ
-paper/                  the paper (Markdown source and PDF)
-tests/                  pytest suite (54 tests) including Python/Node parity and an MCP SDK probe
+paper/                  the paper: Markdown source, bibliography, Figure 1, build script, PDF
+tests/                  pytest suite (56 tests) including Python/Node parity and an MCP SDK probe
 skills/mnemonic-relay/  an agent skill that teaches an assistant to use the file correctly
 dotmemory.py release.py team.py reader.mjs   deprecated shims for the prototype's entry points
 ```
@@ -114,4 +114,4 @@ since the prototype. See `CHANGELOG.md` for what changed.
 ## License and citation
 
 Code is MIT (`LICENSE`). Released memory files and examples are CC0 1.0 (`releases/LICENSE`).
-Cite the paper in `paper/` or use `CITATION.cff`.
+Cite the paper in `paper/` (rebuild the PDF with `paper/build.sh`) or use `CITATION.cff`.

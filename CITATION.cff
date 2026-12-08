@@ -7,16 +7,16 @@ license: MIT
 repository-code: "https://github.com/sensein/Deidentified-Memory-Registry"
 authors:
   - family-names: Sharif
-    given-names: Solomon
+    given-names: Suliman
   - family-names: Ghosh
-    given-names: Satyajit
+    given-names: Satrajit
 preferred-citation:
   type: article
-  title: "Mnemonic Relay: Sharing the Decision, Not the Diary. A de-identified memory file for teams of AI assistants"
+  title: "De-identified Memory: From Photographic Records to Shareable Memory States"
   authors:
     - family-names: Sharif
-      given-names: Solomon
+      given-names: Suliman
     - family-names: Ghosh
-      given-names: Satyajit
+      given-names: Satrajit
   year: 2026
   notes: "Draft for author review; not submitted. Source in paper/paper.md."
