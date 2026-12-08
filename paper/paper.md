@@ -9,7 +9,6 @@ tags:
   - embeddings
 authors:
   - name: Suliman Sharif
-    corresponding: true
   - name: Satrajit Ghosh
 date: 8 December 2026
 bibliography: paper.bib
