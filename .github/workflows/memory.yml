@@ -1,0 +1,177 @@
+name: memory
+
+# One workflow for the whole registry:
+#   test         every push and pull request: the rules, the self-test, and two builds that must match
+#   check-issue  an issue that offers memories is opened or edited: check them and reply
+#   add-issue    a maintainer adds the `approved` label: add exactly the memories in the bot's latest reply
+#   build        every push to main: rebuild global.memory and the README stats
+# Issue text is never put into a shell command. The script reads the event from $GITHUB_EVENT_PATH.
+
+on:
+  push:
+  pull_request:
+  issues:
+    types: [opened, edited, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: Every memory follows the rules
+        run: python3 .github/memory.py check
+      - name: Self-test
+        run: python3 .github/memory.py test
+      - name: The build is a fixed program, so two builds give the same bytes
+        run: |
+          python3 .github/memory.py build --out "$RUNNER_TEMP/a.memory"
+          python3 .github/memory.py build --out "$RUNNER_TEMP/b.memory"
+          cmp "$RUNNER_TEMP/a.memory" "$RUNNER_TEMP/b.memory"
+
+  check-issue:
+    if: >-
+      github.event_name == 'issues' && github.event.action != 'labeled'
+      && (github.event.action == 'opened' || github.event.changes.body)
+      && github.event.issue.state == 'open'
+      && contains(github.event.issue.body, '### Memory files')
+      && !contains(github.event.issue.labels.*.name, 'added')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: memory-check-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the memories offered in the issue
+        run: python3 .github/memory.py intake "$GITHUB_EVENT_PATH" --report "$RUNNER_TEMP/reply.md" || [ -s "$RUNNER_TEMP/reply.md" ]
+      - name: Reply
+        run: gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$RUNNER_TEMP/reply.md" > /dev/null
+
+  add-issue:
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.issue.number }}
+      SENDER: ${{ github.event.sender.login }}
+      LOGIN: ${{ github.event.issue.user.login }}
+      USER_ID: ${{ github.event.issue.user.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: Add the memories in the bot's latest reply
+        id: add
+        run: |
+          reply="$RUNNER_TEMP/reply.md"
+          permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission)
+          if [ "$permission" != admin ] && [ "$permission" != write ]; then
+            echo "**Not added.** Only a maintainer with write access can approve memories." > "$reply"
+            echo "result=refused" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The bot's latest reply names the memories the maintainer read, by their digest.
+          digest=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | .body' \
+            | grep -o 'memory-digest: [0-9a-f]\{64\}' | tail -n 1 | cut -d ' ' -f 2)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            rm -f "$reply"
+            git fetch origin main
+            git reset --hard origin/main
+            if ! python3 .github/memory.py intake "$GITHUB_EVENT_PATH" --add --expect "$digest" --report "$reply"; then
+              [ -s "$reply" ] || exit 1
+              echo "result=refused" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git add memories
+            git commit -q -m "Add memories from issue #$NUMBER" --author "$LOGIN <$USER_ID+$LOGIN@users.noreply.github.com>"
+            python3 .github/memory.py build
+            python3 .github/memory.py stats --readme README.md || echo "::warning::Could not update the stats in README.md"
+            git add global.memory README.md
+            git commit -q -m "Rebuild global.memory from memories/"
+            if git push origin HEAD:main; then
+              echo "result=added" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          exit 1
+      - name: Reply, then label and close the issue
+        if: always()
+        env:
+          RESULT: ${{ steps.add.outputs.result }}
+        run: |
+          reply="$RUNNER_TEMP/reply.md"
+          if [ "$RESULT" != added ] && [ "$RESULT" != refused ]; then
+            echo "**Not added.** Something went wrong while adding these memories. A maintainer can read why in the Actions log, then add the \`approved\` label again." > "$reply"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$reply" > /dev/null
+          if [ "$RESULT" = added ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels" -f "labels[]=added" > /dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$NUMBER" -f state=closed -f state_reason=completed > /dev/null
+          else
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels/approved" > /dev/null || true
+          fi
+
+  build:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: build-global-memory
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: Rebuild global.memory and the README stats, then commit them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 .github/memory.py build
+            python3 .github/memory.py stats --readme README.md || echo "::warning::Could not update the stats in README.md"
+            git add global.memory README.md
+            if git diff --cached --quiet; then
+              echo "global.memory and the stats are already up to date"
+              exit 0
+            fi
+            git commit -q -m "Rebuild global.memory from memories/"
+            git push origin HEAD:main && exit 0
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push the rebuilt global.memory. Run this workflow again."
+          exit 1

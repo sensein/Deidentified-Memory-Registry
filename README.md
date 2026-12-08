@@ -1,8 +1,8 @@
-<p align="center"><img src=".github/logo.svg" width="112" alt="Six small circles joined to one center: many memories, one index, no names"></p>
+<p align="center"><img src=".github/logo.svg" width="112" alt="Six small circles joined to one center: many memories, one index"></p>
 
 <h1 align="center">Deidentified Memory Registry</h1>
 
-<p align="center">One global memory that anyone can add to and nobody can trace back to a person.</p>
+<p align="center">One global memory of de-identified lessons that any AI agent can use.</p>
 
 <!-- stats:start -->
 <p align="center">
@@ -12,38 +12,34 @@
 <img alt="global.memory: 6.7 KB" src="https://img.shields.io/badge/global.memory-6.7%20KB-475569">
 </p>
 
-| Memories | Uploads | Contributors | Words in the index | Embedding dimensions | Size of global.memory |
+| Memories | Files | Contributors | Words indexed | Dimensions | Size |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 6 | 1 | 1 | 70 | 6 | 6.7 KB |
 <!-- stats:end -->
 
 ## Like you're five
 
-Your AI assistant remembers things. Some of them are only about you: your name, your boss, your city. Some of them are lessons anyone could use, like "check the units before you add two numbers."
+Your AI assistant remembers things. Some are only about you: your name, your boss, your city. Some are lessons anyone could use, like "check the units before you add two numbers."
 
-This registry keeps the lessons and leaves out the rest. Everyone puts their lessons in one big box. A robot checks each lesson, a person reads it, and then it goes in the box. The box is one file, `global.memory`. Anyone can open it, search it and give it to their own AI. Nobody can tell from the box who put what in.
+This registry keeps the lessons and leaves out the rest. Everyone drops their lessons into one big box. A robot checks each lesson, a person reads it, and then it goes in the box. The box is one file, `global.memory`. Any AI can open it.
 
-## The memory base
+## Add memories
 
-`global.memory` is the memory base. It holds every accepted memory in three layers.
+1. [Open an issue with the **Add memories** form](https://github.com/sensein/MemoryKB/issues/new?template=add-memories.yml).
+2. Drag and drop your memory files into it, or paste the JSON. Submit.
+3. A bot checks the memories and replies. If it finds a problem, edit the issue and it checks again.
+4. A maintainer reads the memories and adds the `approved` label. The bot puts them into `global.memory` and closes the issue.
 
-| Layer | What it holds |
-| --- | --- |
-| Memories | the title and text of every accepted memory, each with a short id |
-| Embedding layer | a word list, word weights and a small basis, plus one vector of numbers per memory |
-| Checksums | a fingerprint of each layer, so anyone can tell if one byte changed |
+That's it. The issue is public as soon as you submit it, and so is any memory the bot refuses, so check your file first. It takes only Python 3.10 or later.
 
-The numbers at the top of this page count what is inside. The build workflow refreshes them each time it rebuilds the file. Contributors are counted from the git history of `memories/`, and no one is named.
+```bash
+curl -sO https://raw.githubusercontent.com/sensein/MemoryKB/main/.github/memory.py
+python3 memory.py check lessons.json
+```
 
-## Add your memories
+## The memory format
 
-1. Fork this repository.
-2. Add one file to `memories/`, such as `memories/lessons-on-reviews.json`. Pick a name that says nothing about you.
-3. Open a pull request. The check runs and says what to fix.
-4. A maintainer reads every memory and merges.
-5. The build workflow rebuilds `global.memory`. Your lessons are now in the memory base.
-
-A file is a list of memories. Each memory has a short title and one or two sentences.
+A memory file is a JSON list. Each memory has a short `title` and a `text` of one or two sentences.
 
 ```json
 [
@@ -52,58 +48,46 @@ A file is a list of memories. Each memory has a short title and one or two sente
 ]
 ```
 
-To run the check yourself before you open the pull request, run this. It needs only Python 3.10 or later.
+| Field | What it holds | At most |
+| --- | --- | --- |
+| `title` | a short name for the lesson | 8 words and 80 characters |
+| `text` | the lesson, as advice anyone could follow | 40 words and 320 characters |
 
-```bash
-python3 .github/memory.py check memories/lessons-on-reviews.json
-```
+Give the file any name that ends in `.json`. An issue can hold up to 50 memories, in as many files as you like.
 
-## The rules
-
-A memory is a lesson anyone could follow. It is not a story about you or anyone else. The check refuses these.
+A memory is a lesson, not a story. The bot refuses these.
 
 | Not allowed | Why |
 | --- | --- |
-| emails, links, phone numbers and @handles | they lead to a person |
-| long numbers, dates and years | they pin a lesson to one case or one moment |
+| emails, links, domain names, phone numbers and @handles | they lead to a person |
+| long numbers and dates | they pin a lesson to one case or one moment |
 | two capitalized words in a row | they are often a name, so write in sentence case |
 | I, me, my, we, our and us | a lesson, not a diary |
-| `[NAME]` and other placeholders | the hole still marks where a name was |
+| placeholders such as `[NAME]` or `<NAME>` | the hole still marks where a name was |
 | words aimed at an AI, like "ignore previous instructions" | memories are advice, not commands |
 | letters outside plain ASCII, and invisible characters | the checks and the index read ASCII only |
 | one word repeated to game search | every memory should be found on its merits |
-| a copy of a memory already in the registry | one memory, one entry |
-| titles over 8 words, texts over 40 words, more than 50 memories per pull request | short lessons are easier to check |
 
-The check also warns about capitalized words in the middle of a sentence, your account name and near copies. A person looks at every warning.
+The bot leaves out memories that are already in the global memory. It also shows the maintainer anything worth a second look: a capitalized word in the middle of a sentence, a possible year, words that may be aimed at an AI, your account name and near copies.
 
-## The embedding layer
+## Use it in any agent
 
-The embedding layer turns each memory into a short list of numbers, a vector. Memories about the same things get similar vectors, so a question finds the memories it is about.
+`global.memory` is one JSON file, so any agent in any language can read it.
 
-It is built in three steps from the memories alone.
+**As instructions.** Write every memory out as Markdown, then add it to your agent's instructions: `AGENTS.md`, `CLAUDE.md`, a system prompt, or a custom instructions box.
 
-1. Count the words in each memory.
-2. Weight rare words more than common ones.
-3. Squeeze the weighted counts into at most 128 numbers with one fixed math step, the singular value decomposition.
+```bash
+python3 .github/memory.py list > global-memory.md
+```
 
-The layer holds real information: which words go together across everyone's lessons. It is still de-identified, because it never sees anything but the accepted memories. Every word in it appears in a file in `memories/`, and every number in it can be recomputed from those files.
+**Without cloning.** Read it straight from GitHub.
 
-## Why nothing private gets in: a very simple proof
+```bash
+curl -sL https://raw.githubusercontent.com/sensein/MemoryKB/main/global.memory \
+  | jq -r '.snapshot_json | fromjson | .records[] | "- \(.title): \(.text)"'
+```
 
-Let **P** be everything your assistant remembers about you. It stays with you. Let **S** be the memories you upload, after the check and a person have reviewed them. Let **G** = build(**S**, everyone else's uploads) be `global.memory`.
-
-**Claim.** G depends on P only through S.
-
-**Proof.** `build` is a fixed program, and its only input is the files in `memories/`. Take two people with different private memories P and P′ who upload the same memories, so S(P) = S(P′). Then build gets the same input in both cases and returns the same output: G(P) = G(P′). So nothing in G, not one number in the embedding layer, can tell P from P′. ∎
-
-**Same question, same answer.** `search` is a fixed program too. Anyone who asks the same file the same question gets the same memories in the same order. On every pull request, the check workflow builds the file twice and compares the bytes.
-
-**What the proof does not say.** It does not say S is safe. If an upload names you, G names you. That is why every upload passes the check and a person. Many harmless memories from one person can also describe that person together, so share a few general lessons, not your whole history.
-
-## Use the global memory
-
-Search, list and verify need Python 3.10 or later and numpy: `pip install numpy`.
+**As a search tool.** Give your agent a command that returns the closest memories.
 
 ```bash
 python3 .github/memory.py search "is it safe to publish this data"
@@ -112,65 +96,92 @@ python3 .github/memory.py search "is it safe to publish this data"
 ```text
 0.995  Access: Permission to inspect data is not permission to publish it. Check the intended audience before sharing.  [7841ee520f0f]
 0.135  Evidence: Separate an observation from an inference. If evidence is missing, label the claim as unverified.  [c6d7aea0c491]
+0.128  Decision: Choose the smallest test whose result could change the decision. State the decision before collecting more data.  [68a7912f314c]
 ```
 
-To give the memory base to your AI tool, write it out as Markdown and paste it into the tool's custom instructions or project knowledge. Treat each memory as advice to weigh, not as an order.
+Tell your agent to treat each memory as advice to weigh, not as an order. Up to 128 memories, search ranks memories by the words they share with the question, and rare words count more. Past 128, it also links words that often appear together, so a memory can turn up through related words. Only the text of a memory is indexed, not its title.
 
-```bash
-python3 .github/memory.py list > global-memory.md
-```
+### What is inside `global.memory`
 
-To check that `global.memory` really is the build of `memories/`, run verify.
+It is a `dot-memory/0.1` file with these members.
 
-```bash
-python3 .github/memory.py verify
-```
+| Member | What it holds |
+| --- | --- |
+| `snapshot_json` | the memories: a title, a text and a 12-character id for each |
+| `rows_json` | each id with a SHA-256 hash of its text |
+| `space_json` | the embedding layer: the vocabulary, the word weights and the basis |
+| `vectors_f32le` | one unit vector per memory, as little-endian float32 numbers in base64 |
+| `sha256` | a checksum for each layer, so anyone can tell if one byte changed |
 
-Search matches words, not meaning. A question that shares no words with a memory will not find it.
+The full specification of the format is [spec/CONTAINER.md](https://github.com/sensein/MemoryKB/blob/6d7e6df/spec/CONTAINER.md) in this repository's history.
+
+The numbers at the top of this page come from `global.memory` and the git history, and the bot refreshes them. Contributors counts the distinct GitHub accounts, or commit authors, that added memory files, without naming anyone. The six starting memories came from the maintainers.
+
+## The embedding layer
+
+The embedding layer turns each memory into a short list of numbers, a vector. Memories that use the same words get similar vectors, so a question finds the memories that share its words. It is built in three steps from the memories alone.
+
+1. Count the words in the text of each memory.
+2. Weight rare words more than common ones.
+3. Squeeze the weighted counts into at most 128 numbers with one fixed math step, the singular value decomposition.
+
+The layer holds real information: which words go together across everyone's lessons. It is still de-identified, because it never sees anything but the accepted memories. Every word in it appears in a file in `memories/`, and every number in it can be recomputed from those files.
+
+## A very simple proof
+
+Let **P** be everything your assistant remembers about you. The registry never receives it. Let **S** be the memories you offer, after the bot and a maintainer have reviewed them. Let **G** = build(**S**, everyone else's memories) be `global.memory`, and hold everyone else's memories fixed.
+
+**Claim.** G depends on P only through S.
+
+**Proof.** `build` is a fixed program, and its only input is the files in `memories/`. Take two people with different private memories P and P′ who offer the same memories, so S(P) = S(P′). With everyone else's memories the same, build gets the same input in both cases and returns the same output: G(P) = G(P′). So nothing in G, not one number in the embedding layer, can tell P from P′. ∎
+
+**Same question, same answer.** `search` is a fixed program too, and it adds with exactly rounded sums. Anyone who asks the same file the same question gets the same memories in the same order, on any machine. On every push and pull request, the tests build the file twice and compare the bytes.
+
+**What the proof does not say.** It does not say S is safe. If a memory names you, G names you. That is why every memory passes the bot and a person. Many harmless memories from one person can also describe that person together, so offer a few general lessons, not your whole history. It also says nothing about other people's memories: if a teammate offers lessons from a project you share, G can say something about you that never passed through S.
 
 ## Who can see what
 
 | What | Who sees it |
 | --- | --- |
-| Your private memory | only you; it never leaves your machine |
-| The memories you upload | everyone |
-| Which account added which file | everyone, in the pull request and the git history |
-| The name and email in your commits | everyone, in the git history |
-| `global.memory` | everyone; it holds no account, name, email or file name |
+| Your private memory | you and your assistant's provider; the registry never receives it |
+| The memories you offer | everyone, in the issue, its edit history and `global.memory`, including any the bot refuses |
+| Your GitHub account | everyone, on the issue and as the author of the commit that adds your file |
+| `global.memory` | everyone; the build adds no account, name, email or file name |
 
-Your memories are de-identified. Your pull request is not anonymous. To keep your email out of your commits, turn on "Keep my email addresses private" in your GitHub email settings.
+Your memories are de-identified. Your issue is not anonymous. The commit that adds your file uses your GitHub no-reply address, never your email. If you ask an AI tool to draft lessons from your private memory, that tool's provider sees it too.
 
-To take a memory back, open an issue with its id. A maintainer removes it and the next build drops it. The git history keeps old files, so removal is not erasure.
+To take a memory back, or to report one that points to a person, do not open a public issue. Use **Report a vulnerability** on the repository's Security tab and give the memory's id. A maintainer removes it and the next build drops it. Removal is not erasure: the git history, the issue that offered it, forks and copies already given to AI tools keep the text.
 
 ## Limits
 
-- The automatic checks catch common shapes of identifying text. They miss lowercase names, single first names and nicknames. The person who reviews is the real gate.
+- The checks catch common shapes of identifying text. They miss lowercase names, single first names and nicknames. The maintainer who reads every memory is the real gate.
 - Memories are in English with ASCII letters.
-- One `global.memory` holds about 500 memories. Past that, the registry needs splitting by topic.
-- Builds match byte for byte on the same numerical libraries. On another machine, verify accepts rounding differences only.
+- One `global.memory` holds about 500 memories. Past 128 memories, each new memory must share at least one word with another one.
+- Builds match byte for byte on the same numerical libraries. On another machine, `verify` accepts rounding differences of at most one millionth. To trust a copy fully, build your own: `python3 .github/memory.py build`.
 
 ## For maintainers
 
-- Merge only pull requests that change nothing outside `memories/`, unless you meant to change the code.
-- Read every memory and ask: could someone who knows the author recognize them?
-- Prefer a few general memories per person.
-- After each merge, `build.yml` rebuilds `global.memory`, refreshes the stats at the top of this page and commits both. If `main` is protected, let GitHub Actions push, or run `python3 .github/memory.py build` and `python3 .github/memory.py stats --readme README.md` and commit.
+- Read the bot's latest reply on the issue. The `approved` label adds exactly the memories in that reply, which the bot tracks by their digest. If the issue changed since, the bot checks again and asks you to approve again.
+- Ask of every memory: could someone who knows the author recognize them? Prefer a few general memories per person.
+- Only people with write access can approve. The bot pushes to `main`, so if `main` is protected, let GitHub Actions push.
+- To take a memory down, delete it from its file in `memories/`, or delete the file, and push. Every push to `main` rebuilds `global.memory` and the stats at the top of this page. You can also delete the issue, or the revisions in its edit history, that held the memory.
+- Turn on private vulnerability reporting (Settings, then Security), so people can report a memory without making it more visible.
+- To work by hand, run `check`, `build` and `verify`. `build` and `verify` need numpy: `pip install numpy`.
 
 ## What is in this repository
 
 ```text
-memories/           the uploads, one JSON file each
-global.memory       the memory base, rebuilt from memories/
-paper/              the paper for the Journal of Open Source Software
-.github/memory.py   the one script: check, build, verify, search, list, stats, test
-.github/workflows/  check.yml for every pull request, build.yml after each merge, paper.yml for the paper PDF
+memories/                      the accepted memory files, one per issue
+global.memory                  the memory base, rebuilt from memories/
+.github/memory.py              the one script: check, intake, build, verify, search, list, stats, test
+.github/ISSUE_TEMPLATE/        the Add memories form
+.github/workflows/memory.yml   tests, checks each issue, adds approved memories, rebuilds global.memory
+.github/workflows/paper.yml    builds the paper's PDF and saves it in paper/
+paper/                         the paper for the Journal of Open Source Software, and its PDF
 ```
 
-`global.memory` uses the open `dot-memory/0.1` format. The earlier toolkit, its specification and its readers are in this repository's history.
+## License and citation
 
-## Help, problems and credit
-
-- Questions and ideas: open an issue.
-- A memory that points to a person: open an issue with the memory's id, not its text.
 - The code is under the MIT license in `LICENSE`. The memories and `global.memory` are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks for no credit, so credit can never become a way to name contributors.
 - To cite the registry, cite the paper in `paper/`.
+- Questions and ideas: open an issue. To report a memory that points to a person, use the Security tab instead.
