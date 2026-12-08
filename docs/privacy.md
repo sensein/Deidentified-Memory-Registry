@@ -83,10 +83,13 @@ They say nothing about whether that text should have been shared.
 
 Errors block `release build`; `--strict` makes warnings block too, and a pinned edition must have
 no findings at all.
+In the global memory, `date`, `proper_name`, `first_person` and `long_record` are errors for every
+new card, and a card holds at most 40 words; `docs/global-memory.md` lists the codes that only
+the card checks use.
 
 ## Handling private material
 
 Imports default to `~/.mnemonic-relay/private/` (mode 0700, files 0600). `export`, `packet` and
 `serve` refuse private snapshots unless `--allow-private` is given. The repository's `.gitignore`
-excludes `private/`, worksheets and every `.memory` file outside `releases/`, `examples/` and
-test fixtures. Nothing in this repository phones home; no command uses the network.
+excludes `private/`, worksheets and every `.memory` file outside `releases/`, `examples/`,
+test fixtures and `memory/global.memory`. Nothing in this repository phones home; no command uses the network.

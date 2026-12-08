@@ -1,0 +1,82 @@
+name: Global memory
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the cards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip && pip install -e .
+      - name: Review the cards this pull request adds
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: |
+          git diff --name-status --no-renames "$BASE_SHA"...HEAD > "$RUNNER_TEMP/changes.txt"
+          maintainer=""
+          case "$ASSOCIATION" in OWNER|MEMBER|COLLABORATOR) maintainer="--maintainer" ;; esac
+          mnemonic-relay global check --changes "$RUNNER_TEMP/changes.txt" --author "$AUTHOR" $maintainer
+      - name: Every card passes the standard checks
+        if: github.event_name != 'pull_request'
+        run: mnemonic-relay global check
+      - name: The global memory builds the same bytes twice and verifies
+        run: |
+          mnemonic-relay global build -o "$RUNNER_TEMP/a.memory"
+          mnemonic-relay global build -o "$RUNNER_TEMP/b.memory"
+          cmp "$RUNNER_TEMP/a.memory" "$RUNNER_TEMP/b.memory"
+          mnemonic-relay verify "$RUNNER_TEMP/a.memory" > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-memory
+          path: ${{ runner.temp }}/a.memory
+
+  publish:
+    name: Add merged cards to the global memory
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: global-memory-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip && pip install -e .
+      - name: Rebuild and commit memory/global.memory when the cards changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            if mnemonic-relay global build --check; then exit 0; fi
+            mnemonic-relay global build
+            git add memory/global.memory memory/global.memory.sha256
+            git commit -m "Update the global memory"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push the rebuilt global memory. Allow GitHub Actions to push to main, or run 'mnemonic-relay global build' and commit memory/global.memory."
+          exit 1

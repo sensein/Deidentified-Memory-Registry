@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a">
+  <title>Figure 1. From a photographic memory state to a shared, de-identified memory state, with the clinical parallel</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+    <style>
+      .priv { fill: #f7e8dc; stroke: #b07a4f; stroke-width: 1.5; }
+      .share { fill: #e2eef7; stroke: #4a79a3; stroke-width: 1.5; }
+      .clin { fill: #f3f3f1; stroke: #9a9a94; stroke-width: 1.2; }
+      .mini { fill: #ffffff; stroke: #8a8a8a; stroke-width: 1; }
+      .vec { fill: #4a79a3; }
+      .title { font-weight: bold; font-size: 14px; }
+      .sym { font-family: Georgia, serif; font-style: italic; font-weight: bold; font-size: 18px; }
+      .note { font-size: 12.5px; fill: #333; }
+      .small { font-size: 11.5px; fill: #333; }
+      .ctx { font-size: 11.5px; fill: #c0661f; font-weight: bold; }
+      .lab { font-size: 13px; font-style: italic; fill: #222; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+      .row { font-size: 12.5px; font-weight: bold; fill: #555; letter-spacing: 0.04em; }
+      .ok { fill: none; stroke: #2f7d4f; stroke-width: 2; }
+      .arr { stroke: #444; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .bound { stroke: #555; stroke-width: 1.4; stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+  <line class="bound" x1="402" y1="14" x2="402" y2="458"/>
+  <text x="392" y="28" text-anchor="end" class="row">PRIVATE: STAYS WITH THE OWNER</text>
+  <text x="412" y="28" class="row">SHAREABLE</text>
+  <text x="13" y="54" class="row">MEMORY MODEL</text>
+  <text x="13" y="318" class="row">CLINICAL PARALLEL</text>
+  <rect class="priv" x="13" y="66" width="170" height="170" rx="8"/>
+  <text x="25" y="91"><tspan class="sym">P</tspan><tspan class="title" dx="6">photographic state</tspan></text>
+  <rect class="mini" x="25" y="102" width="146" height="26" rx="4"/>
+  <text x="33" y="119" class="small">e<tspan font-size="9" dy="3">1</tspan><tspan dy="-3"> event</tspan></text>
+  <text x="163" y="119" class="ctx" text-anchor="end">who, when</text>
+  <rect class="mini" x="25" y="132" width="146" height="26" rx="4"/>
+  <text x="33" y="149" class="small">e<tspan font-size="9" dy="3">2</tspan><tspan dy="-3"> event</tspan></text>
+  <text x="163" y="149" class="ctx" text-anchor="end">who, where</text>
+  <rect class="mini" x="25" y="162" width="146" height="26" rx="4"/>
+  <text x="33" y="179" class="small">e<tspan font-size="9" dy="3">3</tspan><tspan dy="-3"> event</tspan></text>
+  <text x="163" y="179" class="ctx" text-anchor="end">who, when</text>
+  <text x="98.0" y="222" class="note" text-anchor="middle">verbatim</text>
+  <text x="98.0" y="206" class="note" text-anchor="middle">every experience,</text>
+  <rect class="priv" x="239" y="66" width="135" height="170" rx="8"/>
+  <text x="251" y="91"><tspan class="sym">G</tspan><tspan class="title" dx="6">gist state</tspan></text>
+  <rect class="mini" x="251" y="112" width="111" height="26" rx="4"/>
+  <text x="259" y="129" class="small">general statement</text>
+  <rect class="mini" x="251" y="146" width="111" height="26" rx="4"/>
+  <text x="259" y="163" class="small">general statement</text>
+  <text x="306.5" y="222" class="note" text-anchor="middle">no context</text>
+  <text x="306.5" y="206" class="note" text-anchor="middle">many become one;</text>
+  <rect class="share" x="430" y="66" width="135" height="170" rx="8"/>
+  <text x="442" y="91"><tspan class="sym">S</tspan><tspan class="title" dx="6">shared state</tspan></text>
+  <rect class="mini" x="442" y="128" width="111" height="26" rx="4"/>
+  <text x="450" y="145" class="small">cleared rule</text>
+  <path class="ok" d="M532,141 l5,5 l9,-11"/>
+  <text x="497.5" y="222" class="note" text-anchor="middle">memory</text>
+  <text x="497.5" y="206" class="note" text-anchor="middle">the de-identified</text>
+  <rect class="share" x="621" y="66" width="135" height="170" rx="8"/>
+  <text x="633" y="91"><tspan class="sym">F</tspan><tspan class="title" dx="6">file</tspan></text>
+  <rect class="mini" x="633" y="106" width="111" height="24" rx="4"/>
+  <text x="641" y="122" class="small">shared text <tspan font-style="italic" font-family="Georgia, serif">S</tspan></text>
+  <rect class="mini" x="633" y="136" width="111" height="48" rx="4"/>
+  <text x="641" y="152" class="small">index from <tspan font-style="italic" font-family="Georgia, serif">S</tspan> only</text>
+  <rect class="vec" x="643" y="166" width="14" height="12"/>
+  <rect class="vec" x="662" y="160" width="14" height="18"/>
+  <rect class="vec" x="681" y="170" width="14" height="8"/>
+  <rect class="vec" x="700" y="163" width="14" height="15"/>
+  <rect class="vec" x="719" y="168" width="14" height="10"/>
+  <text x="688.5" y="222" class="note" text-anchor="middle">search index</text>
+  <text x="688.5" y="206" class="note" text-anchor="middle">text plus its</text>
+  <rect class="share" x="812" y="66" width="135" height="170" rx="8"/>
+  <text x="824" y="91" class="title">any reader</text>
+  <rect class="mini" x="824" y="104" width="111" height="26" rx="4"/>
+  <text x="879.5" y="121" class="small" text-anchor="middle">reader <tspan font-style="italic" font-family="Georgia, serif">a</tspan></text>
+  <rect class="mini" x="824" y="140" width="111" height="26" rx="4"/>
+  <text x="879.5" y="157" class="small" text-anchor="middle">reader <tspan font-style="italic" font-family="Georgia, serif">b</tspan></text>
+  <text x="879.5" y="222" class="note" text-anchor="middle">(Proposition 1a)</text>
+  <text x="879.5" y="206" class="note" text-anchor="middle">same items</text>
+  <text x="879.5" y="190" class="note" text-anchor="middle">same cue <tspan font-style="italic" font-family="Georgia, serif">q</tspan>,</text>
+  <path class="arr" d="M185,151 L236,151"/>
+  <text x="211.0" y="142" class="lab" text-anchor="middle">gist</text>
+  <path class="arr" d="M376,151 L427,151"/>
+  <text x="402.0" y="142" class="lab" text-anchor="middle">clear</text>
+  <path class="arr" d="M567,151 L618,151"/>
+  <text x="593.0" y="142" class="lab" text-anchor="middle">build</text>
+  <path class="arr" d="M758,151 L809,151"/>
+  <text x="784.0" y="142" class="lab" text-anchor="middle">recall</text>
+  <text x="402.0" y="256" class="small" text-anchor="middle">the owner decides</text>
+  <text x="688.5" y="256" class="small" text-anchor="middle"><tspan font-style="italic" font-family="Georgia, serif">F</tspan> depends on <tspan font-style="italic" font-family="Georgia, serif">P</tspan> only through <tspan font-style="italic" font-family="Georgia, serif">S</tspan> (Proposition 1b)</text>
+  <rect class="clin" x="13" y="330" width="170" height="92" rx="8"/>
+  <text x="98.0" y="362" class="title" text-anchor="middle">patient records</text>
+  <text x="98.0" y="384" class="note" text-anchor="middle">complete, dated,</text>
+  <text x="98.0" y="400" class="note" text-anchor="middle">identifying</text>
+  <rect class="clin" x="239" y="330" width="135" height="92" rx="8"/>
+  <text x="306.5" y="362" class="title" text-anchor="middle">illness scripts</text>
+  <text x="306.5" y="384" class="note" text-anchor="middle">learned from</text>
+  <text x="306.5" y="400" class="note" text-anchor="middle">many patients</text>
+  <rect class="clin" x="430" y="330" width="135" height="92" rx="8"/>
+  <text x="497.5" y="362" class="title" text-anchor="middle">decision rules</text>
+  <text x="497.5" y="384" class="note" text-anchor="middle">de-identified;</text>
+  <text x="497.5" y="400" class="note" text-anchor="middle">name no patient</text>
+  <rect class="clin" x="621" y="330" width="135" height="92" rx="8"/>
+  <text x="688.5" y="362" class="title" text-anchor="middle">guideline</text>
+  <text x="688.5" y="384" class="note" text-anchor="middle">same text for</text>
+  <text x="688.5" y="400" class="note" text-anchor="middle">every clinic</text>
+  <rect class="clin" x="812" y="330" width="135" height="92" rx="8"/>
+  <text x="879.5" y="362" class="title" text-anchor="middle">diagnosis</text>
+  <text x="879.5" y="384" class="note" text-anchor="middle">recall, with the</text>
+  <text x="879.5" y="400" class="note" text-anchor="middle">patient as cue</text>
+  <path class="arr" d="M185,376.0 L236,376.0"/>
+  <text x="211.0" y="367.0" class="lab" text-anchor="middle">learn</text>
+  <path class="arr" d="M376,376.0 L427,376.0"/>
+  <path class="arr" d="M567,376.0 L618,376.0"/>
+  <text x="593.0" y="367.0" class="lab" text-anchor="middle">publish</text>
+  <path class="arr" d="M758,376.0 L809,376.0"/>
+  <text x="784.0" y="367.0" class="lab" text-anchor="middle">apply</text>
+  <text x="402.0" y="442" class="small" text-anchor="middle">de-identification (HIPAA)</text>
+</svg>

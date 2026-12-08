@@ -2,6 +2,14 @@
 
 Thanks for helping. A few rules keep the format trustworthy.
 
+## Adding cards to the global memory
+
+Most contributions are cards. Follow "Add your cards to the global memory" in the README: write
+your cards, run `mnemonic-relay global add`, and open a pull request that only adds files in
+`memory/cards/`. A robot checks the cards and a maintainer reads them. Do not edit
+`memory/global.memory`; it is rebuilt after the merge. The exact rules are in
+`docs/global-memory.md`. Your pull request is public and shows your GitHub account.
+
 ## Setup
 
 ```bash
@@ -26,6 +34,8 @@ node --test js/test/core.test.mjs
 
 ## Review
 
-Every pull request runs the matrix in `.github/workflows/ci.yml`. A reviewer checks that no
-private material entered the tree and that release changes were reviewed by a person. Security
+Every pull request runs the matrix in `.github/workflows/ci.yml` and the card checks in
+`.github/workflows/global-memory.yml`. A reviewer checks that no
+private material entered the tree, reads every new card as a stranger would, and checks that
+release changes were reviewed by a person. Security
 problems go to `SECURITY.md`, not to a public issue.
