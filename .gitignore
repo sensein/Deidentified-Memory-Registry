@@ -1,25 +1,6 @@
-# Python
 __pycache__/
 *.py[cod]
-.pytest_cache/
-build/
-dist/
-*.egg-info/
-.venv/
+global-memory.md
 
-# Node
-node_modules/
-
-# Private material never belongs in the repository.
+# Private material never belongs in this repository.
 private/
-.mnemonic-relay/
-*.mem/
-worksheet*.json
-
-# Memory files are committed only where they are reviewed releases, the global memory built
-# from reviewed cards, or synthetic fixtures.
-*.memory
-!releases/**/*.memory
-!memory/global.memory
-!examples/*.memory
-!tests/fixtures/**/*.memory

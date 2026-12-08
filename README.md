@@ -1,237 +1,176 @@
-# Mnemonic Relay
+<p align="center"><img src=".github/logo.svg" width="112" alt="Six small circles joined to one center: many memories, one index, no names"></p>
 
-**A standard way to share what you have learned with any AI tool, without sharing your life.**
-It comes with one global memory that anyone can add to.
+<h1 align="center">Deidentified Memory Registry</h1>
 
-> Share the decision, not the diary.
+<p align="center">One global memory that anyone can add to and nobody can trace back to a person.</p>
 
-## The idea, as if you were five
+<!-- stats:start -->
+<p align="center">
+<img alt="memories: 6" src="https://img.shields.io/badge/memories-6-0f766e">
+<img alt="contributors: 1" src="https://img.shields.io/badge/contributors-1-4338ca">
+<img alt="embedding: 6 dimensions" src="https://img.shields.io/badge/embedding-6%20dimensions-7c3aed">
+<img alt="global.memory: 6.7 KB" src="https://img.shields.io/badge/global.memory-6.7%20KB-475569">
+</p>
 
-Your AI assistant keeps a diary about you. It writes down names, dates, places and what happened.
-You would not hand your diary to a stranger.
+| Memories | Uploads | Contributors | Words in the index | Embedding dimensions | Size of global.memory |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 | 1 | 1 | 70 | 6 | 6.7 KB |
+<!-- stats:end -->
 
-Some pages of that diary hold lessons, though. "Check the units before you add two numbers." "Ask
-before you share someone's data." A lesson is about how to do something, not about you. A lesson
-is safe to share.
+## Like you're five
 
-Mnemonic Relay helps you do three things:
+Your AI assistant remembers things. Some of them are only about you: your name, your boss, your city. Some of them are lessons anyone could use, like "check the units before you add two numbers."
 
-1. **Find the lessons** in what your assistants remember.
-2. **Write each lesson on a card**, in your own words, with nothing about you on it.
-3. **Put your cards in one shared box**: the global memory. Everyone's cards go into the same box,
-   mixed together.
+This registry keeps the lessons and leaves out the rest. Everyone puts their lessons in one big box. A robot checks each lesson, a person reads it, and then it goes in the box. The box is one file, `global.memory`. Anyone can open it, search it and give it to their own AI. Nobody can tell from the box who put what in.
 
-Any AI tool can read the box. Your diary never goes in, so nobody can get it back out.
+## The memory base
 
-## What a card looks like
+`global.memory` is the memory base. It holds every accepted memory in three layers.
+
+| Layer | What it holds |
+| --- | --- |
+| Memories | the title and text of every accepted memory, each with a short id |
+| Embedding layer | a word list, word weights and a small basis, plus one vector of numbers per memory |
+| Checksums | a fingerprint of each layer, so anyone can tell if one byte changed |
+
+The numbers at the top of this page count what is inside. The build workflow refreshes them each time it rebuilds the file. Contributors are counted from the git history of `memories/`, and no one is named.
+
+## Add your memories
+
+1. Fork this repository.
+2. Add one file to `memories/`, such as `memories/lessons-on-reviews.json`. Pick a name that says nothing about you.
+3. Open a pull request. The check runs and says what to fix.
+4. A maintainer reads every memory and merges.
+5. The build workflow rebuilds `global.memory`. Your lessons are now in the memory base.
+
+A file is a list of memories. Each memory has a short title and one or two sentences.
 
 ```json
-{
-  "title": "Decision",
-  "text": "Choose the smallest test whose result could change the decision. State the decision before collecting more data.",
-  "theme": "decisions"
-}
+[
+  {"title": "Smallest test", "text": "Choose the smallest test whose result could change the decision."},
+  {"title": "Access", "text": "Permission to inspect data is not permission to publish it."}
+]
 ```
 
-A good card:
-
-- gives advice that anyone could follow;
-- says nothing about you or anyone else: no names, places, dates, numbers, products, links,
-  emails or handles;
-- does not say "I", "we" or "my";
-- holds one idea in 40 words or fewer, under a short title written in sentence case;
-- is your own writing, and you give it to everyone under CC0, the public domain.
-
-The theme is optional. It is one of: evidence, decisions, planning, communication, review,
-data-and-access, design-and-tooling, handoff, operations.
-
-## Add your cards to the global memory
-
-1. **Get the tool.**
-
-   ```bash
-   git clone https://github.com/sensein/Deidentified-Memory-Registry.git
-   cd Deidentified-Memory-Registry
-   pip install -e .
-   ```
-
-2. **Write your cards** in a file outside the repository, such as `~/my-cards.json`: a list of
-   cards like the one above. To start from what your AI assistants remember, see
-   [Turn your AI memory into cards](#turn-your-ai-memory-into-cards).
-
-3. **Add them.** The tool checks every card on your computer first. If a card breaks a rule, it
-   says which rule and adds nothing.
-
-   ```bash
-   mnemonic-relay global add ~/my-cards.json
-   ```
-
-   Each card becomes one file in `memory/cards/`, named by a fingerprint of its words.
-
-4. **Open a pull request** with those new files. A robot checks the cards again, and a person
-   reads them.
-
-5. **When the pull request is merged,** the robot rebuilds `memory/global.memory` with your cards
-   inside.
-
-For a single card, skip the file:
+To run the check yourself before you open the pull request, run this. It needs only Python 3.10 or later.
 
 ```bash
-mnemonic-relay global add --title "Units" --text "Before combining measurements, compare their units." --theme evidence
+python3 .github/memory.py check memories/lessons-on-reviews.json
 ```
 
-## What the robot checks
+## The rules
 
-| Check | What it stops |
+A memory is a lesson anyone could follow. It is not a story about you or anyone else. The check refuses these.
+
+| Not allowed | Why |
 | --- | --- |
-| Identifiers | Emails, links, phone numbers, long numbers, @handles |
-| Personal details | Names, dates and years, "I", "we" and "my" |
-| Size | Over 40 words in a card, over 8 in a title, over 50 cards in one pull request |
-| Copies | A card already in the memory, even with other capitals or punctuation |
-| Near copies | A card with almost the same words as another; a person decides |
-| Changes | Editing or removing a card already in the memory; only a maintainer does that |
-| Tricks | Orders aimed at an AI, invisible characters, a word repeated to game the search |
+| emails, links, phone numbers and @handles | they lead to a person |
+| long numbers, dates and years | they pin a lesson to one case or one moment |
+| two capitalized words in a row | they are often a name, so write in sentence case |
+| I, me, my, we, our and us | a lesson, not a diary |
+| `[NAME]` and other placeholders | the hole still marks where a name was |
+| words aimed at an AI, like "ignore previous instructions" | memories are advice, not commands |
+| letters outside plain ASCII, and invisible characters | the checks and the index read ASCII only |
+| one word repeated to game search | every memory should be found on its merits |
+| a copy of a memory already in the registry | one memory, one entry |
+| titles over 8 words, texts over 40 words, more than 50 memories per pull request | short lessons are easier to check |
 
-The robot catches shapes, not meaning. That is why a person also reads every card.
+The check also warns about capitalized words in the middle of a sentence, your account name and near copies. A person looks at every warning.
 
-## Who can see what
+## The embedding layer
 
-Your cards are de-identified. Your pull request is not anonymous.
+The embedding layer turns each memory into a short list of numbers, a vector. Memories about the same things get similar vectors, so a question finds the memories it is about.
 
-| What | Who can see it |
-| --- | --- |
-| Your AI assistant's memory | Only you. It stays on your computer. |
-| Your cards | Everyone. They say nothing about you. |
-| Which cards in the global memory came from you | Nobody, from the file alone. Cards are mixed together and named by their words. |
-| That your account added those cards | Anyone who opens your pull request. GitHub shows the account, and the history stays public. |
+It is built in three steps from the memories alone.
 
-If you do not want your account tied to your cards, keep them to yourself for now. There is no
-private way to send cards yet. The standard still works on your own computer.
+1. Count the words in each memory.
+2. Weight rare words more than common ones.
+3. Squeeze the weighted counts into at most 128 numbers with one fixed math step, the singular value decomposition.
+
+The layer holds real information: which words go together across everyone's lessons. It is still de-identified, because it never sees anything but the accepted memories. Every word in it appears in a file in `memories/`, and every number in it can be recomputed from those files.
+
+## Why nothing private gets in: a very simple proof
+
+Let **P** be everything your assistant remembers about you. It stays with you. Let **S** be the memories you upload, after the check and a person have reviewed them. Let **G** = build(**S**, everyone else's uploads) be `global.memory`.
+
+**Claim.** G depends on P only through S.
+
+**Proof.** `build` is a fixed program, and its only input is the files in `memories/`. Take two people with different private memories P and P′ who upload the same memories, so S(P) = S(P′). Then build gets the same input in both cases and returns the same output: G(P) = G(P′). So nothing in G, not one number in the embedding layer, can tell P from P′. ∎
+
+**Same question, same answer.** `search` is a fixed program too. Anyone who asks the same file the same question gets the same memories in the same order. On every pull request, the check workflow builds the file twice and compares the bytes.
+
+**What the proof does not say.** It does not say S is safe. If an upload names you, G names you. That is why every upload passes the check and a person. Many harmless memories from one person can also describe that person together, so share a few general lessons, not your whole history.
 
 ## Use the global memory
 
-```bash
-mnemonic-relay search memory/global.memory "smallest test decision"
-mnemonic-relay serve memory/global.memory
-mnemonic-relay export context memory/global.memory --style claude > CLAUDE.md
-node js/node.mjs memory/global.memory "permission publish audience"
-```
-
-`serve` lets any MCP client, such as Claude Desktop, Claude Code, Cursor or VS Code, query the
-memory. `export context` writes a context file a coding assistant reads.
-
-The global memory is one pool. It has no section per person and no list of who added what. There
-is no server to trust: every reader checks the file before it answers, and anyone can rebuild it
-from `memory/cards/` with `mnemonic-relay global build` and get the same bytes.
-
-## Turn your AI memory into cards
-
-Exports from Claude, ChatGPT, Gemini, Perplexity, Lovable or any assistant that answers the
-standard export prompt in `docs/import-your-memory.md` go through these steps on your computer.
-Everything stays private until you add the cards.
+Search, list and verify need Python 3.10 or later and numpy: `pip install numpy`.
 
 ```bash
-mnemonic-relay import paste export.txt --source claude          # private snapshot in ~/.mnemonic-relay/private/
-mnemonic-relay redact ~/.mnemonic-relay/private/claude-*.json   # placeholders for names, dates, numbers (still private)
-mnemonic-relay review draft ~/.mnemonic-relay/private/claude-*.json -o worksheet.json
-#   for each record, decide keep or drop, and write each kept lesson in your own words
-mnemonic-relay review compile worksheet.json -o ~/my-cards.json
-mnemonic-relay global add ~/my-cards.json
+python3 .github/memory.py search "is it safe to publish this data"
 ```
 
-`import` also reads Claude Code memory directories (`claude-files`), folders of Markdown pages
-such as Perplexity's and Lovable's memory packages (`markdown`), and Portable Memory `.mem`
-bundles (`portable-memory`). `merge` combines several imports. `docs/review.md` explains the
-review step.
+```text
+0.995  Access: Permission to inspect data is not permission to publish it. Check the intended audience before sharing.  [7841ee520f0f]
+0.135  Evidence: Separate an observation from an inference. If evidence is missing, label the claim as unverified.  [c6d7aea0c491]
+```
 
-## The standard
+To give the memory base to your AI tool, write it out as Markdown and paste it into the tool's custom instructions or project knowledge. Treat each memory as advice to weigh, not as an order.
 
-Four pieces, each written down in `spec/` or `docs/`, so any tool can read and write them:
+```bash
+python3 .github/memory.py list > global-memory.md
+```
 
-| Piece | Identifier | What it fixes | Where |
-| --- | --- | --- | --- |
-| The file | `dot-memory/0.1` | One JSON document: records, their exact text, a search index and checksums | `spec/CONTAINER.md` |
-| The records | `personal-memory/1.0` | The fields of a memory record, as a JSON Schema | `spec/SNAPSHOT.md` |
-| The search index | `ascii-count-smoothidf-svd-f32/1` | How every reader ranks records for a cue, with no model and no network | `spec/ENCODER.md` |
-| The card | title, text, theme | What a contribution to the global memory holds, and how it is named | `docs/global-memory.md` |
+To check that `global.memory` really is the build of `memories/`, run verify.
 
-The identifiers are frozen: a change that alters any byte of a valid file needs a new
-identifier. Readers in Python and JavaScript enforce the same checks and agree on rankings to six
-decimal places (`spec/CONFORMANCE.md`). A reader rejects a file whose index was fitted on
-anything but the text it ships, so a shared file cannot hide private vocabulary in its numbers.
+```bash
+python3 .github/memory.py verify
+```
 
-### Interoperability
+Search matches words, not meaning. A question that shares no words with a memory will not find it.
 
-| Consumer | How it reads the memory |
+## Who can see what
+
+| What | Who sees it |
 | --- | --- |
-| Any MCP client (Claude Desktop, Claude Code, Cursor, VS Code, Zed, ...) | `mnemonic-relay serve FILE`; tools `relay_search`, `relay_get`, `relay_list`, `relay_describe`; `memory://` resources |
-| Assistants with a memory import page | `export paste` produces the `[YYYY-MM-DD] - entry` transfer text they accept |
-| Claude Code, Codex, Cursor, Copilot and other file-reading agents | `export context --style claude|agents|cursor|system|json` |
-| Tools that read Portable Memory `.mem` bundles | `export portable-memory -o DIR` (episodes, procedures, a core block, checksums, bundle digest) |
-| Anything with Node or a browser | `js/core.mjs` (zero dependencies), `js/node.mjs`, `js/browser.mjs` |
-| Anything with Python | `from mnemonic_relay import load; load("x.memory").search("cue")` |
+| Your private memory | only you; it never leaves your machine |
+| The memories you upload | everyone |
+| Which account added which file | everyone, in the pull request and the git history |
+| The name and email in your commits | everyone, in the git history |
+| `global.memory` | everyone; it holds no account, name, email or file name |
 
-The browser demo runs with `python3 -m http.server 8000`, then `http://localhost:8000/js/demo/`.
+Your memories are de-identified. Your pull request is not anonymous. To keep your email out of your commits, turn on "Keep my email addresses private" in your GitHub email settings.
 
-## For developers
+To take a memory back, open an issue with its id. A maintainer removes it and the next build drops it. The git history keeps old files, so removal is not erasure.
 
-```bash
-pip install -e ".[dev]"
-pytest                                   # 75 tests; Node parity tests skip when node is absent
-node --test js/test/core.test.mjs
-mnemonic-relay global check              # every card in the pool
-mnemonic-relay release verify            # pinned editions reproduce
+## Limits
+
+- The automatic checks catch common shapes of identifying text. They miss lowercase names, single first names and nicknames. The person who reviews is the real gate.
+- Memories are in English with ASCII letters.
+- One `global.memory` holds about 500 memories. Past that, the registry needs splitting by topic.
+- Builds match byte for byte on the same numerical libraries. On another machine, verify accepts rounding differences only.
+
+## For maintainers
+
+- Merge only pull requests that change nothing outside `memories/`, unless you meant to change the code.
+- Read every memory and ask: could someone who knows the author recognize them?
+- Prefer a few general memories per person.
+- After each merge, `build.yml` rebuilds `global.memory`, refreshes the stats at the top of this page and commits both. If `main` is protected, let GitHub Actions push, or run `python3 .github/memory.py build` and `python3 .github/memory.py stats --readme README.md` and commit.
+
+## What is in this repository
+
+```text
+memories/           the uploads, one JSON file each
+global.memory       the memory base, rebuilt from memories/
+paper/              the paper for the Journal of Open Source Software
+.github/memory.py   the one script: check, build, verify, search, list, stats, test
+.github/workflows/  check.yml for every pull request, build.yml after each merge, paper.yml for the paper PDF
 ```
 
-**Pinned editions.** Besides the global memory, `releases/` holds curated editions: a fixed set
-of cards, built into one file and pinned by its SHA-256 digest in `releases/RELEASES.json`.
-`team-practice` is the edition studied in the paper. `release build` lints the cards and builds
-the file, `release pin` records its digest, and `packet` refuses a file that is not pinned unless
-you pass `--allow-unpinned`. `export`, `packet` and `serve` refuse private files unless you pass
-`--allow-private`.
+`global.memory` uses the open `dot-memory/0.1` format. The earlier toolkit, its specification and its readers are in this repository's history.
 
-### Repository layout
+## Help, problems and credit
 
-```
-memory/                 the global memory: cards/ (one file per card), global.memory, LICENSE (CC0)
-src/mnemonic_relay/     the Python package: container, snapshot, lint, redact, review, release, global memory, MCP server, CLI
-src/mnemonic_relay/bridges/   paste, context files, Portable Memory, Claude memory files
-js/                     core.mjs (pure reader), node.mjs, browser.mjs, demo/, test/
-releases/               pinned editions as data (cards.json + release.json), built files, RELEASES.json
-examples/               synthetic fixture used by both test suites
-spec/                   CONTAINER, SNAPSHOT, ENCODER, RELEASE-PROFILE, INTEROP, CONFORMANCE, schemas
-docs/                   global memory, privacy and threat model, import guide, review guide, integrations, FAQ
-paper/                  the paper: Markdown source, bibliography, Figure 1, build script, PDF
-tests/                  pytest suite including Python/Node parity and an MCP SDK probe
-skills/mnemonic-relay/  an agent skill that teaches an assistant to use the file correctly
-dotmemory.py release.py team.py reader.mjs   deprecated shims for the prototype's entry points
-```
-
-### Guarantees and limits
-
-- A valid file reproduces byte for byte from its records and encoder rank. The global memory
-  reproduces from `memory/cards/`, and each pinned edition from its `cards.json`; CI checks both.
-- A reader rejects: wrong encoding, non-canonical base64, extra or missing members, checksum
-  mismatches, a vector row that is not the projection of its text, an encoder whose vocabulary
-  or weights were not derived from the shipped text, non-finite or non-unit rows.
-- Scores are cosines in the file's own space, not calibrated probabilities. Cues that share no
-  vocabulary with the file return nothing. The encoder is ASCII-only and not multilingual.
-- One file holds a few hundred cards before it reaches the format's size limits
-  (`spec/CONTAINER.md`). A larger pool will need to be split into volumes.
-- A `.memory` file discloses its indexed texts up to word order through its numbers. Never pack
-  private records into a file you share.
-- No automated step here, including `redact`, `lint` and `global check`, certifies the absence of
-  personal data. See `docs/privacy.md` for the threat model and the meaning of "de-identified" in
-  this project.
-
-## Status
-
-Version 0.2.0, alpha. See `docs/HANDOFF.md` for the state of the work and `CHANGELOG.md` for what
-changed. The format identifiers are frozen, and the published edition's bytes have not changed
-since the prototype.
-
-## License and citation
-
-Code is MIT (`LICENSE`). Cards, the global memory, released memory files and examples are CC0 1.0
-(`memory/LICENSE`, `releases/LICENSE`). Cite the paper in `paper/` (rebuild the PDF with
-`paper/build.sh`) or use `CITATION.cff`.
+- Questions and ideas: open an issue.
+- A memory that points to a person: open an issue with the memory's id, not its text.
+- The code is under the MIT license in `LICENSE`. The memories and `global.memory` are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks for no credit, so credit can never become a way to name contributors.
+- To cite the registry, cite the paper in `paper/`.

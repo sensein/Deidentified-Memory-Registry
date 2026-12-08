@@ -1,22 +1,15 @@
-## Adding cards to the global memory
+## Adding memories
 
-<!-- Skip this section if you are changing code or docs. -->
+<!-- Skip this section if you are changing code or the paper. -->
 
-- [ ] I added the cards with `mnemonic-relay global add`, and this pull request only adds files in `memory/cards/`
-- [ ] Each card is advice anyone could follow, not a story about me or anyone else
+- [ ] This pull request only adds one new file in `memories/`
+- [ ] Each memory is a lesson anyone could follow, not a story about me or anyone else
 - [ ] No names, places, dates, numbers, products, links, emails or handles
-- [ ] I wrote these cards and give them to everyone under CC0 1.0 (public domain)
-- [ ] I understand this pull request is public and shows my GitHub account
+- [ ] I wrote these memories and dedicate them to the public domain under CC0 1.0
+- [ ] I understand that this pull request is public and shows my GitHub account
 
-## Changing code or docs
+## For the maintainer who merges
 
-### What changes
-
-<!-- One paragraph: what this changes and why. -->
-
-### Checks
-
-- [ ] `pytest` and `node --test js/test/core.test.mjs` pass locally
-- [ ] No private material: nothing under `private/`, no personal `.memory` files, no worksheet drafts
-- [ ] If a release edition changed: cards were reviewed by a person, `mnemonic-relay release build` was run, and `release pin` updated `releases/RELEASES.json` in this same change
-- [ ] If the wire format changed: `spec/` and both readers (`src/mnemonic_relay/container.py`, `js/core.mjs`) changed together, with a conformance vector
+- [ ] The pull request changes nothing outside `memories/`, or I meant to change the code
+- [ ] I read every memory, and someone who knows the author could not recognize them from it
+- [ ] Every warning from the check has been looked at

@@ -1,0 +1,46 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths: ["memories/**", ".github/memory.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-global-memory
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+
+      - name: Rebuild global.memory and the README stats, then commit them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 .github/memory.py build
+            python3 .github/memory.py stats --readme README.md
+            if git diff --quiet -- global.memory README.md; then
+              echo "global.memory and the stats are already up to date"
+              exit 0
+            fi
+            git commit -m "Rebuild global.memory from memories/" -- global.memory README.md
+            git push origin HEAD:main && exit 0
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push the rebuilt global.memory. Run this workflow again, or build and commit it by hand."
+          exit 1
