@@ -24,7 +24,11 @@ For each item:
 2. For `keep`, write a `title` and a `generalized` rule: a practice anyone could follow, with no
    names, places, dates, projects, numbers or anything that points back to you. `redacted_draft`
    shows what a machine could find; it is a starting point, never the answer.
-3. Use `notes` for yourself; it is not compiled.
+3. If one record holds several practices, add the others under `extra_cards` as
+   `[{"title": ..., "generalized": ...}]`; each is checked like the main card.
+4. Use `notes` for yourself; it is not compiled. A worksheet can also carry a `proposal` block per
+   item written by an assistant; proposals are suggestions, and the decision stays yours: nothing
+   compiles until you set `decision` to `keep` yourself.
 
 `mnemonic-relay review compile worksheet.json -o releases/<name>/cards.json` refuses the
 worksheet while any decision is pending, a kept item lacks a title or text, a generalization is

@@ -125,9 +125,11 @@ def cmd_import(a) -> int:
         from .bridges.paste import import_paste
         text = sys.stdin.read() if a.src == "-" else Path(a.src).read_text("utf-8")
         snapshot = import_paste(text, source=source or "paste", owner=a.owner, snapshot_date=a.date)
-    elif a.kind == "claude-files":
-        from .bridges.claude_files import import_dir
-        snapshot = import_dir(a.src, source=source or "claude-code", owner=a.owner, snapshot_date=a.date)
+    elif a.kind in ("claude-files", "markdown"):
+        from .bridges.claude_files import DEFAULT_EXCLUDE, import_dir
+        exclude = tuple(DEFAULT_EXCLUDE) + tuple(a.exclude or ())
+        snapshot = import_dir(a.src, source=source or ("claude-code" if a.kind == "claude-files" else "markdown"), owner=a.owner,
+                              snapshot_date=a.date, exclude=exclude, skip_files=a.skip or (), split_large=not a.no_split)
     elif a.kind == "portable-memory":
         from .bridges.portable_memory import read_bundle
         snapshot = read_bundle(a.src)
@@ -312,8 +314,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_search)
 
     s = sub.add_parser("import", help="turn a memory export into a private snapshot")
-    s.add_argument("kind", choices=("paste", "claude-files", "portable-memory"))
+    s.add_argument("kind", choices=("paste", "claude-files", "markdown", "portable-memory"))
     s.add_argument("src", help="text file ('-' for stdin), memory directory, or .mem bundle directory")
+    s.add_argument("--exclude", action="append", metavar="DIR", help="markdown: also skip directories with this name (default: source, src, node_modules, .git, dist, build)")
+    s.add_argument("--skip", action="append", metavar="FILE", help="markdown: skip this file (name or path relative to the directory)")
+    s.add_argument("--no-split", action="store_true", help="markdown: never split large files into one record per ## section")
     s.add_argument("--source", help="name of the assistant the export came from (chatgpt, claude, gemini, perplexity, ...)")
     s.add_argument("--owner", default="unspecified"); s.add_argument("--date", type=_date, help="snapshot date YYYY-MM-DD (default today)")
     s.add_argument("-o", "--out", help=f"snapshot path (default under {PRIVATE_DIR})"); s.add_argument("--force", action="store_true")

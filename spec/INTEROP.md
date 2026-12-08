@@ -46,12 +46,15 @@ this bridge verbatim, and imports foreign episodes as private records. Written t
 schemas (vendored in `spec/schemas/portable-memory`); not yet run against the upstream `mem
 validate` command in this project's CI.
 
-## Claude memory files
+## Markdown memory directories
 
-Claude Code auto-memory and Claude API memory-tool directories: `MEMORY.md` index bullets that
-link topic files, topic files with YAML front matter (`name`, `description`, `type`). Each topic
-file becomes one private record (kind from `type`); index bullets that link nothing become
-records of their own.
+Claude Code auto-memory and Claude API memory-tool directories (`MEMORY.md` index bullets that link
+topic files with YAML front matter), and knowledge or record packages such as Perplexity's memory
+export (`knowledge/<kind>/<page>.md`, `records/<kind>/<kind>.<sub>.md`) and Lovable's project
+package (`projects/<name>/SUMMARY.md`). Each page becomes one private record; the kind comes from
+front matter `type`, the dotted file prefix, or the nearest collection folder; a compiled file over
+6 KB with several `##` sections becomes one record per section; source trees are skipped. Nothing
+is summarized or rewritten.
 
 ## MCP
 

@@ -51,6 +51,12 @@ Per source:
 - **Perplexity**: run the prompt in a thread; its memory settings page lists stored items.
 - **Lovable**: Lovable keeps project knowledge rather than personal memory. Copy the knowledge
   text into a file; the importer reads unmarked text as paragraphs (one record each).
+- **Knowledge and record packages** (Perplexity Computer's memory export, Lovable's project memory
+  package, any folder of Markdown pages): `import markdown DIR`. Pages under `knowledge/<kind>/` and
+  `records/<kind>/` get their kind from the folder or the dotted file name, `projects/<name>/SUMMARY.md`
+  becomes a project record, large compiled files are split into one record per `##` section, and
+  source trees (`source/`, `src/`, `node_modules/`) are skipped. Use `--skip FILE` for a compiled
+  index that duplicates the pages (`--skip CLAUDE.md`) and `--exclude DIR` for other folders.
 - **Portable Memory**: `import portable-memory DIR.mem` reads a `.mem` bundle directly.
 
 ## 2. Import
@@ -60,6 +66,8 @@ mnemonic-relay import paste claude-export.txt --source claude
 mnemonic-relay import paste perplexity-export.txt --source perplexity
 mnemonic-relay import paste lovable-knowledge.txt --source lovable
 mnemonic-relay import claude-files ~/.claude/projects/<project>/memory --source claude-code
+mnemonic-relay import markdown perplexity-memory/ --source perplexity --skip CLAUDE.md
+mnemonic-relay import markdown lovable-memory-package/ --source lovable
 mnemonic-relay merge ~/.mnemonic-relay/private/*.json -o ~/.mnemonic-relay/private/all.json
 ```
 

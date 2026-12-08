@@ -54,8 +54,9 @@ mnemonic-relay review compile worksheet.json -o releases/my-practice/cards.json
 mnemonic-relay release build my-practice && mnemonic-relay release pin my-practice
 ```
 
-`import` also reads Claude Code memory directories (`claude-files`) and Portable Memory `.mem`
-bundles (`portable-memory`); `merge` combines several snapshots. The `export` command writes
+`import` also reads Claude Code memory directories (`claude-files`), folders of Markdown pages such as
+Perplexity's and Lovable's memory packages (`markdown`), and Portable Memory `.mem` bundles
+(`portable-memory`); `merge` combines several snapshots. The `export` command writes
 transfer text for an assistant's import page, context files (`CLAUDE.md`, `AGENTS.md`, Cursor
 rules, a system prompt, JSON) and `.mem` bundles. Private snapshots are refused by `export`,
 `packet` and `serve` unless you pass `--allow-private`, and a file that is not pinned in

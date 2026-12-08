@@ -142,3 +142,23 @@ def test_schema_and_write(tmp_path):
     assert sn.load_snapshot(tmp_path / "s.json") == snap
     with pytest.raises(MemoryFormatError):
         sn.write_snapshot(snap, tmp_path / "s.json")
+
+
+def test_markdown_package_import_kinds_split_and_exclusions():
+    root = ROOT / "tests" / "fixtures" / "knowledge-package"
+    snap = claude_files.import_dir(root, source="perplexity", snapshot_date=date(2026, 1, 1))
+    by_title = {r["title"]: r for r in snap["records"]}
+    assert by_title["Prefers concise email drafts"]["kind"] == "preference"
+    assert by_title["Prefers concise email drafts"]["text"].startswith("For routine follow-ups")   # repeated H1 removed
+    work = by_title["work.spreadsheet.workflow"]
+    assert work["kind"] == "career" and work["evidence"][0]["subkind"] == "spreadsheet.workflow"
+    demo = by_title["Demo App (12 messages, Jun 2026)"]
+    assert demo["kind"] == "project" and demo["evidence"][0]["date"] == "2026-06-01" and demo["evidence"][0]["subkind"] == "demo-app"
+    assert not any("index.ts" in (r.get("evidence") or [{}])[0].get("path", "") for r in snap["records"])
+    learnings = [r for r in snap["records"] if r["title"].startswith("Dream Learnings")]
+    assert len(learnings) == 10 and learnings[0]["evidence"][0]["date"] == "2026-11-19" and learnings[0]["evidence"][0]["page"] == "Compiled memory"
+    assert "Overview paragraph." in {r["text"] for r in snap["records"]}
+    skipped = claude_files.import_dir(root, source="perplexity", skip_files=["compiled.md"], snapshot_date=date(2026, 1, 1))
+    assert len(skipped["records"]) == 3
+    unsplit = claude_files.import_dir(root, source="perplexity", split_large=False, snapshot_date=date(2026, 1, 1))
+    assert len(unsplit["records"]) == 4

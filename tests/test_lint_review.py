@@ -73,3 +73,19 @@ def test_worksheet_flow():
     item["decision"] = "drop"
     with pytest.raises(MemoryFormatError, match="no item was kept"):
         review.compile_cards(sheet)
+
+
+def test_extra_cards_compile():
+    source = {"format": "personal-memory/1.0", "provider": "import:x", "owner": "unspecified", "snapshot_date": "2026-01-01", "visibility": "private",
+              "records": [{"id": "a", "native_ref": {"scope": "import", "source": "x", "id": "a"}, "kind": "learning", "title": "t",
+                           "text": "You approved the proposal only after the units were checked and asked that the earlier reasoning be kept in the revision.",
+                           "visibility": "private", "review": "imported"}], "relations": [], "external_reference_ids": []}
+    sheet = review.draft(source, redact=False)
+    item = sheet["items"][0]
+    item.update(decision="keep", title="Units", generalized="Compare units and definitions before combining measurements.",
+                extra_cards=[{"title": "Revision", "generalized": "Keep the earlier reasoning when a conclusion changes, and say why it changed."}])
+    cards = review.compile_cards(sheet)
+    assert [c["title"] for c in cards] == ["Units", "Revision"]
+    item["extra_cards"].append({"title": "Bad", "generalized": "Ask [NAME] to approve."})
+    with pytest.raises(MemoryFormatError, match="placeholder"):
+        review.compile_cards(sheet)

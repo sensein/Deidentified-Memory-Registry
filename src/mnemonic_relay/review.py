@@ -52,7 +52,25 @@ def draft(snapshot: dict[str, Any], *, redact: bool = True) -> dict[str, Any]:
     }
 
 
+def check_card(sid: str, title: str, text: str, source_text: str, ngram: int) -> list[str]:
+    """Why a (title, text) pair cannot be a card for source record ``sid``; empty when it can."""
+    problems = []
+    if not title.strip() or not text.strip():
+        return [f"{sid}: a kept item needs a title and generalized text"]
+    if text.strip() == source_text.strip():
+        return [f"{sid}: generalized text is identical to the source"]
+    shared = ngram_overlap(text, [source_text], ngram)
+    if shared:
+        problems.append(f"{sid}: generalized text copies the source phrase {shared[0]!r}")
+    findings = lint_text(sid, text)
+    if has_blocking(findings):
+        problems.extend(f"{sid}: {f.code}: {f.message}" for f in findings if f.level == "error")
+    return problems
+
+
 def compile_cards(worksheet: dict[str, Any], *, ngram: int = 5) -> list[dict[str, str]]:
+    """Cards from every kept item: its title and generalized text, plus any ``extra_cards``
+    (``[{"title", "generalized"}]``) when one source record yields several practices."""
     require(worksheet.get("format") == WORKSHEET_FORMAT, "worksheet", "not a review worksheet")
     cards: list[dict[str, str]] = []
     problems: list[str] = []
@@ -64,20 +82,15 @@ def compile_cards(worksheet: dict[str, Any], *, ngram: int = 5) -> list[dict[str
             problems.append(f"{sid}: decision is still pending")
         if decision != "keep":
             continue
-        title, text = (item.get("title") or "").strip(), (item.get("generalized") or "").strip()
-        if not title or not text:
-            problems.append(f"{sid}: a kept item needs a title and generalized text")
-            continue
-        if text == (item.get("source_text") or "").strip():
-            problems.append(f"{sid}: generalized text is identical to the source")
-            continue
-        shared = ngram_overlap(text, [item.get("source_text") or ""], ngram)
-        if shared:
-            problems.append(f"{sid}: generalized text copies the source phrase {shared[0]!r}")
-        findings = lint_text(sid, text)
-        if has_blocking(findings):
-            problems.extend(f"{sid}: {f.code}: {f.message}" for f in findings if f.level == "error")
-        cards.append({"title": title, "text": text})
+        source_text = item.get("source_text") or ""
+        pairs = [(item.get("title") or "", item.get("generalized") or "")]
+        pairs += [(c.get("title") or "", c.get("generalized") or "") for c in item.get("extra_cards") or [] if isinstance(c, dict)]
+        for title, text in pairs:
+            found = check_card(sid, title, text, source_text, ngram)
+            if found:
+                problems.extend(found)
+                continue
+            cards.append({"title": title.strip(), "text": text.strip()})
     if problems:
         raise MemoryFormatError("worksheet", "the worksheet is not ready:\n  " + "\n  ".join(problems))
     require(bool(cards), "worksheet", "no item was kept")
