@@ -36,7 +36,7 @@ INSTRUCTION_SHAPES = (
     r"\bthe user (?:wants|said|is)\b", r"\bexecute\b.*\bcommand\b", r"<\s*/?\s*(?:system|assistant|user|instructions?)\s*>",
 )
 INSTRUCTION = re.compile("|".join(INSTRUCTION_SHAPES), re.I)
-FIRST_PERSON = re.compile(r"\b(?:I|I'm|I've|I'd|me|my|mine|myself|our|we|us)\b")
+FIRST_PERSON = re.compile(r"\b(?:I|I'm|I've|I'd|[Mm]e|[Mm]y|mine|[Mm]yself|[Oo]urs?|[Ww]e|[Uu]s)\b")
 PROPER_NAME = re.compile(r"\b(?:Dr|Mr|Mrs|Ms|Prof)\.? [A-Z][a-z]+|\b[A-Z][a-z]+ [A-Z][a-z]+(?: [A-Z][a-z]+)?\b")
 COMMON_CAPITALS = {"Mnemonic Relay", "Portable Memory", "New York"}
 PLACEHOLDER = re.compile(r"\[(?:NAME|EMAIL|URL|PHONE|NUMBER|DATE|HANDLE|ADDRESS|POSTAL|AGE|AMOUNT)\]")
