@@ -1,0 +1,38 @@
+name: Add memories
+description: Drop in memory files. A bot checks them, a maintainer approves them, and they go into the global memory.
+title: Add memories
+labels: [memory]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A memory file is a JSON list of short, general lessons. Each memory has a `title` and a `text`.
+
+        ```json
+        [
+          {"title": "Smallest test", "text": "Choose the smallest test whose result could change the decision."},
+          {"title": "Access", "text": "Permission to inspect data is not permission to publish it."}
+        ]
+        ```
+
+        Write lessons anyone could follow, not stories. Leave out names, places, dates, numbers, links, emails and handles. The full rules are in the README.
+
+        After you submit, a bot checks the memories and replies here. If it finds a problem, edit this issue and it checks again. When a maintainer adds the `approved` label, the bot puts the memories into `global.memory`.
+  - type: textarea
+    id: memories
+    attributes:
+      label: Memory files
+      description: Drag and drop one or more .json memory files here, or paste the JSON.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: Each memory is a general lesson, with no names, places, dates, numbers, links, emails or handles.
+          required: true
+        - label: I wrote these memories, and I dedicate them to the public domain under CC0 1.0.
+          required: true
+        - label: I understand that this issue is public and shows my GitHub account.
+          required: true
