@@ -5,6 +5,16 @@
 <p align="center">One global memory that anyone can add to and nobody can trace back to a person.</p>
 
 <!-- stats:start -->
+<p align="center">
+<img alt="memories: 6" src="https://img.shields.io/badge/memories-6-0f766e">
+<img alt="contributors: 1" src="https://img.shields.io/badge/contributors-1-4338ca">
+<img alt="embedding: 6 dimensions" src="https://img.shields.io/badge/embedding-6%20dimensions-7c3aed">
+<img alt="global.memory: 6.7 KB" src="https://img.shields.io/badge/global.memory-6.7%20KB-475569">
+</p>
+
+| Memories | Uploads | Contributors | Words in the index | Embedding dimensions | Size of global.memory |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 | 1 | 1 | 70 | 6 | 6.7 KB |
 <!-- stats:end -->
 
 ## Like you're five
