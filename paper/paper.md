@@ -25,7 +25,7 @@ AI assistants keep memories about their users. Some hold lessons anyone could us
 
 # Statement of need
 
-Memory is becoming a core part of AI assistants and agents [@lewis2020retrieval; @park2023generative; @packer2023memgpt], and formats for carrying it between assistants have begun to appear [@portablememory]. They move one person's memory between that person's tools, but do not say which part may be shared, or how a reader can check that nothing else came with it. Sharing raw memories is risky: a few ordinary attributes can single out a person [@sweeney2000simple], and identifiers hide in ordinary wording [@lison2021anonymisation]. People reason mostly from the gist of an experience rather than its verbatim details [@reyna1995fuzzy], and the gist is what is worth sharing. The registry serves researchers who study agent memory and privacy, and teams that want an auditable, shared base of lessons for any assistant.
+Memory is becoming a core part of AI assistants and agents [@lewis2020retrieval; @park2023generative; @packer2023memgpt], and formats for carrying it between assistants have begun to appear [@portablememory]. They move one person's memory between that person's tools, but do not say which part may be shared, or how a reader can check that nothing else came with it. Sharing raw memories is risky: a few ordinary attributes can single out a person [@sweeney2000simple]. People reason mostly from the gist of an experience, not its verbatim details [@reyna1995fuzzy], and the gist is what is worth sharing. It serves researchers who study agent memory and privacy, and teams that want an auditable, shared base of lessons for any assistant.
 
 # State of the field
 
@@ -35,7 +35,7 @@ Agent memory systems keep a private store for one agent or user: an index of pas
 
 When an issue is opened or edited, a workflow checks the dropped files with the default branch's script, which an issue cannot change, and replies with the result and a digest of the memories. When a maintainer adds the `approved` label, the workflow adds exactly the memories with that digest to `memories/` and rebuilds `global.memory`.
 
-The embedding layer is latent semantic analysis [@deerwester1990indexing], fitted on the text of the memories alone. For $n$ memories, keep at most the 4096 words that appear in the most memories, let $c_{ij}$ count word $j$ in memory $i$, and let $d_j$ be the number of memories that contain word $j$. Then
+The embedding layer is latent semantic analysis [@deerwester1990indexing], fitted on the memories' text alone. For $n$ memories, keep at most the 4096 words found in the most memories, let $c_{ij}$ count word $j$ in memory $i$, and let $d_j$ count the memories that contain word $j$. Then
 $$x_{ij} = c_{ij}\left(1 + \ln\frac{1+n}{1+d_j}\right), \qquad X = U\Sigma V^\top, \qquad z_i = \frac{B x_i}{\lVert B x_i \rVert},$$
 where the rows of $B$ are the first $k \le \min(128, \operatorname{rank} X)$ right singular vectors, with no tie among singular values split at $k$, each signed so that its entry of largest magnitude is positive. A cue is embedded the same way, and memories are ranked by cosine similarity. A neural embedding would match meaning better, but its numbers would depend on training data outside the registry. Canonical JSON, float32 values and fixed signs make the build a fixed program; continuous integration builds twice and compares bytes. On another machine, `verify` accepts differences of at most one millionth, and rotations among tied directions. Search sums with exact rounding, so a cue returns the same memories in the same order on any machine.
 
@@ -49,11 +49,11 @@ So, given $O$, $P \to S \to G$ is a Markov chain, and $I(P;G \mid O) \le I(P;S \
 
 # Research impact statement
 
-The registry is new, so its impact is near-term: it gives research on agent memory and privacy a reproducible public baseline, one file that a short script rebuilds byte for byte on the same numerical libraries, with the claims above covered by a self-test. A first trial shaped the design: an earlier version's AI drafting step turned 378 records that one author exported from two assistants into 308 candidate lessons, and 191 survived near-copy merging and the automatic checks, yet that version's final review still rated their combined re-identification risk high. So the registry keeps a person in the loop and asks contributors for a few general lessons, not a whole history.
+The registry is new, so its impact is near-term: it gives research on agent memory and privacy a reproducible public baseline, one file that a short script rebuilds byte for byte on the same numerical libraries, with the claims above covered by a self-test. A first trial shaped the design: an earlier version's AI drafting step turned 378 records that one author exported from two assistants into 308 candidate lessons, and 191 survived near-copy merging and the automatic checks, yet its final review still rated their combined re-identification risk high. So the registry keeps a person in the loop and asks for a few general lessons, not a whole history.
 
 # AI usage disclosure
 
-Generative AI was used throughout. Perplexity Computer, an AI agent, built and tested the first prototype and drafted its paper. Claude Code, Anthropic's coding agent, wrote the script, workflows and README, drafted the trial's lessons and ran its reviews, drafted this paper, and checked its references against publisher and project records. The authors set the design and its requirements. Before submission, the authors will state here how they checked this work. The authors take responsibility for all content.
+Generative AI was used throughout. Perplexity Computer built and tested the first prototype and drafted its paper. Claude Code wrote the script, workflows and README, drafted the trial's lessons and ran its reviews, drafted this paper, and checked its references against publisher and project records. The authors set the design and its requirements, will state here how they checked this work, and take responsibility for all content.
 
 # Acknowledgements
 
