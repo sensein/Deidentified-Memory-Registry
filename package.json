@@ -1,0 +1,20 @@
+{
+  "name": "mnemonic-relay",
+  "version": "0.2.0",
+  "description": "Reader for Mnemonic Relay .memory files (wire format dot-memory/0.1): validate and search with no dependencies, in Node or the browser.",
+  "type": "module",
+  "exports": {
+    ".": "./js/core.mjs",
+    "./node": "./js/node.mjs",
+    "./browser": "./js/browser.mjs"
+  },
+  "bin": { "mnemonic-relay-js": "js/node.mjs" },
+  "files": ["js/core.mjs", "js/node.mjs", "js/browser.mjs", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test js/test/core.test.mjs",
+    "demo": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/sensein/Mnemonic-Relay.git" }
+}

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} / Node 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: python -m pip install --upgrade pip && pip install -e ".[dev]"
+      - run: pytest
+      - name: Release editions reproduce byte for byte and match their pins
+        run: |
+          mnemonic-relay release verify
+          sha256sum -c releases/team-practice/team-practice.memory.sha256
+          mnemonic-relay release build team-practice --force
+          git diff --exit-code -- releases/
+      - name: Released records pass the lint with no findings
+        run: mnemonic-relay lint releases/team-practice/team-practice.memory --strict
+
+  node:
+    name: Node ${{ matrix.node }} reader
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18", "20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test js/test/core.test.mjs
+      - run: node js/node.mjs releases/team-practice/team-practice.memory "smallest test decision" 1 | grep -q '"r02"'

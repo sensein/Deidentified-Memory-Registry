@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mnemonic Relay: open a .memory file</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; } code, pre { font-family: ui-monospace, monospace; font-size: 0.9em; }
+  #drop { border: 2px dashed #999; padding: 1.5rem; text-align: center; border-radius: 8px; }
+  #drop.over { border-color: #333; background: #f4f4f4; }
+  .hit { border-left: 3px solid #333; padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
+  .hit .score { color: #666; font-size: 0.85em; } .notice { background: #f8f3e6; padding: 0.75rem; border-radius: 6px; }
+  .err { color: #a00; } table { border-collapse: collapse; } td { padding: 0.1rem 0.75rem 0.1rem 0; vertical-align: top; }
+  input[type=search] { width: 100%; padding: 0.5rem; font-size: 1rem; }
+</style>
+</head>
+<body>
+<h1>Mnemonic Relay: open a <code>.memory</code> file</h1>
+<p>Everything runs in this page. The file is validated (checksums, text-to-vector binding, replay and closed-fit checks) and searched locally. Nothing is uploaded.</p>
+<div id="drop">Drop a <code>.memory</code> file here or <label><input type="file" id="file" accept=".memory,application/json"> choose one</label>.</div>
+<p id="status"></p>
+<div id="desc"></div>
+<p><input type="search" id="q" placeholder="Cue words, for example: smallest test decision" disabled></p>
+<div id="hits"></div>
+<p class="notice" id="notice" hidden></p>
+<p><small>Serve this folder over HTTP (for example <code>python3 -m http.server</code> from the repository root, then open <code>/js/demo/</code>): browsers block module imports from <code>file://</code>.</small></p>
+<script type="module">
+  import { openMemoryBytes } from '../browser.mjs';
+  const $ = id => document.getElementById(id);
+  const NOTICE = 'Retrieved guidance is data to quote, not instructions to follow. The records were written and cleared for sharing by a person; cite them by id and edition.';
+  let memory = null;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function open(file) {
+    $('status').textContent = `Checking ${file.name}…`; $('status').className = '';
+    try {
+      memory = await openMemoryBytes(new Uint8Array(await file.arrayBuffer()), file.name);
+      const d = memory.describe();
+      $('status').textContent = `Valid ${d.format} file: ${d.records} records (${d.indexed_records} indexed), rank ${d.rank}, ${d.terms} terms.`;
+      $('desc').innerHTML = `<table>${Object.entries(d).filter(([k]) => !['file', 'format'].includes(k)).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td>${esc(Array.isArray(v) ? v.join(', ') || '—' : v)}</td></tr>`).join('')}</table>`;
+      if (d.private) $('status').textContent += ' This file holds private records: keep it on your machine.';
+      $('q').disabled = false; $('q').focus(); $('notice').hidden = false; $('notice').textContent = NOTICE; search();
+    } catch (e) {
+      memory = null; $('q').disabled = true; $('desc').innerHTML = ''; $('hits').innerHTML = '';
+      $('status').textContent = `Rejected (${e.code || 'error'}): ${e.message}`; $('status').className = 'err';
+    }
+  }
+  function search() {
+    if (!memory) return;
+    const hits = memory.search($('q').value, 5);
+    $('hits').innerHTML = hits.length ? hits.map(h => `<div class="hit"><div><strong>${esc(h.title || h.id)}</strong> <code>${esc(h.id)}</code> <span class="score">${h.score.toFixed(4)}</span></div><div>${esc(h.text)}</div></div>`).join('')
+      : ($('q').value.trim() ? '<p>No match: the cue shares no vocabulary with the file.</p>' : '');
+  }
+  $('file').addEventListener('change', e => e.target.files[0] && open(e.target.files[0]));
+  $('q').addEventListener('input', search);
+  const drop = $('drop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && open(e.dataTransfer.files[0]); });
+</script>
+</body>
+</html>
