@@ -1,8 +1,11 @@
 name: paper
 
+# Builds the paper's PDF in the Journal of Open Source Software format and saves it as paper/paper.pdf,
+# so it can be read on GitHub. A push made with the workflow's own token starts no new run, so this cannot loop.
+
 on:
   push:
-    paths: ["paper/**", ".github/workflows/paper.yml"]
+    paths: ["paper/paper.md", "paper/paper.bib", ".github/workflows/paper.yml"]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +14,11 @@ permissions:
 jobs:
   paper:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: paper-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - name: Build the draft PDF in the Journal of Open Source Software format
@@ -22,3 +30,19 @@ jobs:
         with:
           name: paper
           path: paper/paper.pdf
+      - name: Save the PDF next to the paper
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paper/paper.pdf
+          if git diff --cached --quiet; then
+            echo "paper/paper.pdf is already up to date"
+            exit 0
+          fi
+          git commit -q -m "Rebuild paper/paper.pdf"
+          for attempt in 1 2 3; do
+            git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep $((attempt * 5))
+            git pull -q --rebase origin "$GITHUB_REF_NAME" || break
+          done
+          echo "::warning::Could not save paper/paper.pdf on $GITHUB_REF_NAME. It is still attached to this run as an artifact."
