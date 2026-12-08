@@ -25,7 +25,7 @@ This registry keeps the lessons and leaves out the rest. Everyone drops their le
 
 ## Add memories
 
-1. [Open an issue with the **Add memories** form](https://github.com/sensein/Deidentified-Memory-Registry/issues/new?template=add-memories.yml).
+1. [Open an issue with the **Add memories** form](https://github.com/sensein/MemoryKB/issues/new?template=add-memories.yml).
 2. Drag and drop your memory files into it, or paste the JSON. Submit.
 3. A bot checks the memories and replies. If it finds a problem, edit the issue and it checks again.
 4. A maintainer reads the memories and adds the `approved` label. The bot puts them into `global.memory` and closes the issue.
@@ -84,7 +84,7 @@ python3 .github/memory.py list > global-memory.md
 **Without cloning.** Read it straight from GitHub.
 
 ```bash
-curl -sL https://raw.githubusercontent.com/sensein/Deidentified-Memory-Registry/main/global.memory \
+curl -sL https://raw.githubusercontent.com/sensein/MemoryKB/main/global.memory \
   | jq -r '.snapshot_json | fromjson | .records[] | "- \(.title): \(.text)"'
 ```
 
