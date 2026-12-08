@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Evidence",
+    "text": "Separate an observation from an inference. If evidence is missing, label the claim as unverified."
+  },
+  {
+    "title": "Decision",
+    "text": "Choose the smallest test whose result could change the decision. State the decision before collecting more data."
+  },
+  {
+    "title": "Access",
+    "text": "Permission to inspect data is not permission to publish it. Check the intended audience before sharing."
+  },
+  {
+    "title": "Handoff",
+    "text": "At handoff, state what changed, what remains open, and which role should act next."
+  },
+  {
+    "title": "Comparison",
+    "text": "Before combining measurements, compare units, definitions, and the conditions under which each measurement was made."
+  },
+  {
+    "title": "Revision",
+    "text": "When new evidence changes a conclusion, retain the earlier reasoning and explain why the conclusion changed."
+  }
+]

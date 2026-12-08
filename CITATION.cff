@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or the format, please cite the paper below."
+title: "Mnemonic Relay: de-identified memory for AI tools"
+type: software
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/sensein/Deidentified-Memory-Registry"
+authors:
+  - family-names: Sharif
+    given-names: Solomon
+  - family-names: Ghosh
+    given-names: Satyajit
+preferred-citation:
+  type: article
+  title: "Mnemonic Relay: Sharing the Decision, Not the Diary. A de-identified memory file for teams of AI assistants"
+  authors:
+    - family-names: Sharif
+      given-names: Solomon
+    - family-names: Ghosh
+      given-names: Satyajit
+  year: 2026
+  notes: "Draft for author review; not submitted. Source in paper/paper.md."

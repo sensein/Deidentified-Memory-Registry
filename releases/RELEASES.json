@@ -1,0 +1,14 @@
+{
+  "editions": [
+    {
+      "file": "team-practice/team-practice.memory",
+      "license": "CC0-1.0",
+      "name": "team-practice",
+      "pinned": "2026-12-08",
+      "records": 6,
+      "sha256": "b6830dc54ad43407b833452f8392f8f28229f64dce133ba554d786b28eebf33a",
+      "space_id": "0badfc52dcf7fa34e6b2c7bb8f8b609b2bb67965a55613498178be2806f178f2",
+      "status": "published"
+    }
+  ]
+}

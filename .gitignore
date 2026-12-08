@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+.venv/
+
+# Node
+node_modules/
+
+# Private material never belongs in the repository.
+private/
+.mnemonic-relay/
+*.mem/
+worksheet*.json
+
+# Memory files are committed only where they are reviewed releases or synthetic fixtures.
+*.memory
+!releases/**/*.memory
+!examples/*.memory
+!tests/fixtures/**/*.memory
