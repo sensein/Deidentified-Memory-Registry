@@ -35,20 +35,27 @@ below is on branch `claude/intelligent-tesla-994lf4`; the repository was renamed
 - **Owner's Perplexity and Lovable packages**: imported privately with `import markdown`
   (378 records), merged, linted and redacted; counts are in paper Section 7. A private searchable
   file of the whole import exists on the working machine only (`private/`, git-ignored).
-  Proposed cards were drafted by an assistant for the owner to review; see item 1 below.
+  An assistant drafted and checked proposed cards for all of it; counts are in paper Section 7
+  and the owner's review is item 1 below.
 
 ## Not done, in order of value
 
-1. **Owner review of the proposed cards, then the Claude export.** The private worksheet
-   (`private/worksheet-<date>.json`) holds every imported record with a suggested decision and,
-   for suggested keeps, a drafted card; `private/review-report.md` gives the counts and the
-   critic's flags. The owner sets each decision, edits the cards, then runs
-   `review compile`, `release new`, `release build` and `release pin`. Add the proposal and
-   decision counts to paper Section 7. The Claude memory is still missing: no session can read
-   that account, so the owner exports it with the prompt in `docs/import-your-memory.md` and runs
-   `mnemonic-relay import paste claude.txt --source claude`, then `merge`, `redact` and
-   `review draft` as above. Keep every private file out of the repository; `.gitignore` already
-   excludes the default locations.
+1. **Owner review of the proposed cards, then the Claude export.** All 17 batches are drafted
+   and checked. The private worksheet (`private/worksheet-<date>.json`) holds every imported
+   record with a suggested decision (keep 138, drop 240) and, for suggested keeps, drafted cards;
+   `private/proposed-cards.json` holds the 191 distinct cards that pass every mechanical check,
+   including the global memory's; `private/review-report.md` gives the counts, the 30 cards the
+   critic flagged and 14 missing practice areas. The critic rated the risk from combination as
+   high: together the cards read like one person's work. So the owner should choose a few general
+   cards, not the set, for any release or global memory pull request, which links its cards to
+   one account. The owner sets each decision and edits the cards, then either
+   `review compile` and `global add` for the global memory, or `release new`, `release build` and
+   `release pin` for a pinned edition. Add the decision counts to paper Section 7. The earlier
+   partial run's files are kept in `private/partial-run-2026-12-08/`. The Claude memory is still
+   missing: no session can read that account, so the owner exports it with the prompt in
+   `docs/import-your-memory.md` and runs `mnemonic-relay import paste claude.txt --source claude`,
+   then `merge`, `redact` and `review draft` as above. Keep every private file out of the
+   repository; `.gitignore` already excludes the default locations.
 2. **Rename follow-through.** The URLs point to `sensein/Deidentified-Memory-Registry`. If the
    repository is renamed again, update `pyproject.toml` (3 places), `package.json`,
    `CITATION.cff` and the paper's software availability line.
@@ -60,8 +67,8 @@ below is on branch `claude/intelligent-tesla-994lf4`; the repository was renamed
 4. **Global memory follow-through.** Check that GitHub Actions may push to `main`, or the
    publish job fails after each merge and a maintainer rebuilds by hand. Watch the pool size:
    one file holds a few hundred cards before the format's limits, after which it needs volumes.
-5. **Paper polish.** Author affiliations and ORCIDs in the paper and `CITATION.cff`; proposal
-   and decision counts in Section 7 after item 1.
+5. **Paper polish.** Author affiliations and ORCIDs in the paper and `CITATION.cff`; the owner's
+   decision counts in Section 7 after item 1.
 6. **Experiments** proposed in paper Section 6: teams with no rules, plain rules, or the file;
    reviewer keep/drop/rewrite statistics.
 7. **Optional**: publish to PyPI and npm; a GitHub release with the `.memory` file attached and
