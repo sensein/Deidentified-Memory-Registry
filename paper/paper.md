@@ -42,7 +42,7 @@ Figure 1 summarizes the model, and the table lists its symbols. The model has th
 | $e_t$ | experience | something that happened at step $t$: a conversation, a note, a decision |
 | $m = (c, x)$ | item | content $c$, what is known, and context $x$: who, when and where |
 | $M_t$ | state | the set of items held after step $t$ |
-| $\operatorname{write}$, $\operatorname{recall}$ | rules | how a state changes, and how it is read |
+| $\mathrm{write}$, $\mathrm{recall}$ | rules | how a state changes, and how it is read |
 | $q$ | cue | a question or situation that calls for recall |
 | $P_t$ | photographic state | every experience, kept word for word |
 | $G$ | gist state | general statements drawn from many experiences |
@@ -59,7 +59,7 @@ A state can be physical or written. In the brain it is an engram, the lasting ch
 A state alone is a snapshot. A memory is a state together with two rules, one that changes the state and one that reads it:
 
 $$
-M_{t+1} = \operatorname{write}(M_t,\, e_t), \qquad \operatorname{recall}(M_t,\, q) = \text{the items of } M_t \text{ most similar to } q \qquad\qquad (1)
+M_{t+1} = \mathrm{write}(M_t,\, e_t), \qquad \mathrm{recall}(M_t,\, q) = \text{the items of } M_t \text{ most similar to } q \qquad\qquad (1)
 $$
 
 This is the distinction that Atkinson and Shiffrin drew between the stores of memory and the control processes that operate on them [@atkinson1968human], and the one that frameworks for language agents use today [@sumers2024cognitive]. Recall depends on the cue $q$: a cue helps only to the extent that it matches the way the item was stored [@tulving1973encoding]. In human memory, neither rule makes a copy. Writing selects and compresses, and recall reconstructs, so a remembered event can change each time it is recalled [@bartlett1932remembering; @schacter1999seven].
@@ -82,13 +82,13 @@ AI assistants are different. Their memories are text records that can be kept wo
 
 Alongside fading verbatim traces, people keep gist traces of meaning [@reyna1995fuzzy]. Over time, many episodic memories are transformed into more schematic versions that keep the point and lose the particulars [@winocur2011memory]. This fits a brain in which the hippocampus records each episode quickly while the neocortex extracts shared structure slowly, across many episodes [@mcclelland1995why].
 
-We call this step $\operatorname{gist}$. It is many-to-one: several experiences $(c_1, x_1), \dots, (c_j, x_j)$ yield one general statement $(g, \varnothing)$ whose context is empty. "We changed the plan after the second cohort failed in March" is an episode, and it points to the people involved. "Change the plan when the first result contradicts it" is gist, and it points to no one. Generative agents perform a machine version of this step when they turn a stream of observations into reflections [@park2023generative]. The owner then decides which gist to share, and in what words; we call that decision $\operatorname{clear}$. Finally, $\operatorname{build}$ writes the shared statements to a file with a search index computed from them alone. The whole transformation is one line:
+We call this step $\mathrm{gist}$. It is many-to-one: several experiences $(c_1, x_1), \dots, (c_j, x_j)$ yield one general statement $(g, \varnothing)$ whose context is empty. "We changed the plan after the second cohort failed in March" is an episode, and it points to the people involved. "Change the plan when the first result contradicts it" is gist, and it points to no one. Generative agents perform a machine version of this step when they turn a stream of observations into reflections [@park2023generative]. The owner then decides which gist to share, and in what words; we call that decision $\mathrm{clear}$. Finally, $\mathrm{build}$ writes the shared statements to a file with a search index computed from them alone. The whole transformation is one line:
 
 $$
-S = \operatorname{clear}\bigl(\operatorname{gist}(P_t)\bigr), \qquad F = \operatorname{build}(S) \qquad\qquad (3)
+S = \mathrm{clear}\bigl(\mathrm{gist}(P_t)\bigr), \qquad F = \mathrm{build}(S) \qquad\qquad (3)
 $$
 
-A **de-identified memory** is $S$: what a person learned, in words they chose, without context that points to them or to anyone else. The function $\operatorname{clear}$ is a person's decision, not a program. Software can help with $\operatorname{gist}$ and can check $\operatorname{clear}$ (Section 5), but in this design it performs neither.
+A **de-identified memory** is $S$: what a person learned, in words they chose, without context that points to them or to anyone else. The function $\mathrm{clear}$ is a person's decision, not a program. Software can help with $\mathrm{gist}$ and can check $\mathrm{clear}$ (Section 5), but in this design it performs neither.
 
 ## 3.4 Sharing across people
 
@@ -100,15 +100,15 @@ Three lines of research support treating such a file as memory. An external stor
 
 The software's job is to make (3) hold in a way any reader can check. Proposition 1 states what follows when it does.
 
-**Proposition 1.** Suppose a reader accepts a file $F$ only when rebuilding it from the shared state it contains gives the same file, that is, $F = \operatorname{build}(S_F)$, where $S_F$ is the shared items in $F$ together with the metadata and parameters recorded with them, such as the rank $r$ of the index. Then:
+**Proposition 1.** Suppose a reader accepts a file $F$ only when rebuilding it from the shared state it contains gives the same file, that is, $F = \mathrm{build}(S_F)$, where $S_F$ is the shared items in $F$ together with the metadata and parameters recorded with them, such as the rank $r$ of the index. Then:
 
-**(a) Same file, same answer.** Any two readers that compute $\operatorname{recall}$ as specified return the same items from $F$ for every cue $q$.
+**(a) Same file, same answer.** Any two readers that compute $\mathrm{recall}$ as specified return the same items from $F$ for every cue $q$.
 
 **(b) Nothing beyond the shared state.** Two private histories $P$ and $P'$ that yield the same shared state $S$ yield the same file. If $P$ is treated as a random variable, $P \to S \to F$ is a Markov chain, and therefore $I(P; F) \le I(P; S)$, where $I$ denotes mutual information.
 
-*Proof.* **(a)** A reader computes $\operatorname{recall}(F, q)$ by scoring each shared item against the cue with the file's index and ranking the scores, breaking exact ties in a fixed order. Everything this needs is stored in $F$: the vocabulary, word weights and basis that define the index, and the vectors of the shared items. So $\operatorname{recall}(F, q)$ is a function of $F$ and $q$ alone, and two readers that compute the same function return the same items.
+*Proof.* **(a)** A reader computes $\mathrm{recall}(F, q)$ by scoring each shared item against the cue with the file's index and ranking the scores, breaking exact ties in a fixed order. Everything this needs is stored in $F$: the vocabulary, word weights and basis that define the index, and the vectors of the shared items. So $\mathrm{recall}(F, q)$ is a function of $F$ and $q$ alone, and two readers that compute the same function return the same items.
 
-**(b)** The reader accepts $F$ only if $F = \operatorname{build}(S_F)$, and $\operatorname{build}$ is a deterministic procedure, so $F$ is a function of the shared state. If $P$ and $P'$ yield the same $S$, then $F = \operatorname{build}(S) = F'$. Because $F$ depends on $P$ only through $S$, the variables $P$ and $F$ are conditionally independent given $S$, which is the definition of the Markov chain $P \to S \to F$. The data-processing inequality [@cover2006elements, sec. 2.8] then gives $I(P; F) \le I(P; S)$. $\blacksquare$
+**(b)** The reader accepts $F$ only if $F = \mathrm{build}(S_F)$, and $\mathrm{build}$ is a deterministic procedure, so $F$ is a function of the shared state. If $P$ and $P'$ yield the same $S$, then $F = \mathrm{build}(S) = F'$. Because $F$ depends on $P$ only through $S$, the variables $P$ and $F$ are conditionally independent given $S$, which is the definition of the Markov chain $P \to S \to F$. The data-processing inequality [@cover2006elements, sec. 2.8] then gives $I(P; F) \le I(P; S)$. $\blacksquare$
 
 In plain words: whatever the file reveals about the private history, the shared text already revealed. The software cannot make the file leak more than the person chose to write, and it cannot make that writing safe.
 
@@ -126,11 +126,11 @@ Proposition 1 also explains why the index must be fitted on $S$ alone. If the in
 
 Medicine has long carried out the transformation in (3) on patient data. Its vocabulary helps explain the design, and the parallel, shown in the bottom row of Figure 1, suggests where the design could be useful beyond one person's team.
 
-**Diagnosis is recall with a cue.** Clinicians at every level of experience often recognize a diagnosis by its similarity to cases they have seen before [@norman2007non]. Their knowledge is organized as illness scripts: generalized expectations about how a disease presents and develops, built up from many patients [@schmidt1990cognitive; @charlin2007scripts]. In the notation of Section 3, a diagnosis is $\operatorname{recall}(G, q)$ from (1), with the patient's presentation as the cue $q$ and the clinician's gist state as $G$. It does not require the photographic state $P$ of every past patient. Case-based reasoning systems implement the same cycle explicitly: retrieve similar past cases, reuse their solutions, then revise and retain the result [@aamodt1994case].
+**Diagnosis is recall with a cue.** Clinicians at every level of experience often recognize a diagnosis by its similarity to cases they have seen before [@norman2007non]. Their knowledge is organized as illness scripts: generalized expectations about how a disease presents and develops, built up from many patients [@schmidt1990cognitive; @charlin2007scripts]. In the notation of Section 3, a diagnosis is $\mathrm{recall}(G, q)$ from (1), with the patient's presentation as the cue $q$ and the clinician's gist state as $G$. It does not require the photographic state $P$ of every past patient. Case-based reasoning systems implement the same cycle explicitly: retrieve similar past cases, reuse their solutions, then revise and retain the result [@aamodt1994case].
 
 **Expert decisions rely on gist.** Fuzzy-trace theory predicts that people rely more on gist, and less on verbatim detail, as they gain expertise [@reyna2008theory]. In judgments of cardiac risk, physicians with more domain knowledge told risk levels apart better while using less of the information they were given [@reyna2006physician]. Lloyd and Reyna relate this clinical gist to medical education [@lloyd2009clinical]. A state that keeps gist and drops verbatim detail can therefore keep much of what matters for a decision.
 
-**Decision rules are gist made explicit.** The Ottawa ankle rules were derived from a prospective study of 750 adults with acute blunt ankle injuries in two emergency departments [@stiell1992study]. The published rule is a few criteria. It carries the decision, and it identifies no patient. That is (3) in practice: $S = \operatorname{clear}(\operatorname{gist}(P))$, published as a guideline that every clinic reads the same way.
+**Decision rules are gist made explicit.** The Ottawa ankle rules were derived from a prospective study of 750 adults with acute blunt ankle injuries in two emergency departments [@stiell1992study]. The published rule is a few criteria. It carries the decision, and it identifies no patient. That is (3) in practice: $S = \mathrm{clear}(\mathrm{gist}(P))$, published as a guideline that every clinic reads the same way.
 
 **Clearance has a legal form for health data.** Under the HIPAA Privacy Rule, health information is de-identified either by removing eighteen kinds of identifiers with no actual knowledge that what remains could identify the person, the Safe Harbor method, or by an expert's determination that the risk of re-identification is very small [@cfr164514; @hhs2012guidance]. In our design, the redaction pass plays the part of an automated Safe Harbor tool, and the owner's review plays the part of expert determination.
 
@@ -143,15 +143,15 @@ This is a parallel, not a clinical result. No clinical data were used, the softw
 The software implements (2) and (3) in four steps. Every output is marked private until the last step.
 
 1. **Import** reads an assistant's export (pasted text, a Markdown memory directory or a Portable Memory bundle) into one snapshot format, with every record marked private. This is $P$.
-2. **Redact** replaces identifier shapes that a pattern can find, such as emails, web addresses, dates, amounts and capitalized name pairs, with typed placeholders. The result is still private. Redaction helps a reviewer read faster; it is not $\operatorname{clear}$.
-3. **Review** produces a worksheet in which the owner keeps or drops each record and, for each kept record, writes a general rule in their own words. This is $\operatorname{gist}$ and $\operatorname{clear}$, done by a person. The software refuses a rule that copies its source, shares a run of five words with it, keeps a placeholder or contains an identifier shape.
-4. **Release** computes $F = \operatorname{build}(S)$ from the reviewed rules alone, and a registry pins the file's hash.
+2. **Redact** replaces identifier shapes that a pattern can find, such as emails, web addresses, dates, amounts and capitalized name pairs, with typed placeholders. The result is still private. Redaction helps a reviewer read faster; it is not $\mathrm{clear}$.
+3. **Review** produces a worksheet in which the owner keeps or drops each record and, for each kept record, writes a general rule in their own words. This is $\mathrm{gist}$ and $\mathrm{clear}$, done by a person. The software refuses a rule that copies its source, shares a run of five words with it, keeps a placeholder or contains an identifier shape.
+4. **Release** computes $F = \mathrm{build}(S)$ from the reviewed rules alone, and a registry pins the file's hash.
 
 The same format also holds a private state for its owner's own use. A reader refuses to serve a file marked private unless it is explicitly told to, so a person can search their whole imported memory locally without that memory leaving their machine.
 
 ## 5.2 The search index
 
-The index is a small latent semantic index [@deerwester1990indexing], fitted on the shared texts only. It counts the words of each shared item, weights each word $j$ by $w_j = 1 + \ln\bigl((1 + N)/(1 + d_j)\bigr)$, where $N$ is the number of shared items and $d_j$ the number that contain the word, so that rare words count more than common ones [@salton1988term], and keeps the $r$ strongest directions of the weighted counts, found by singular value decomposition. A text's vector is its weighted word counts projected onto those directions and scaled to unit length, and the similarity in (1) is the cosine of two vectors. The specification gives every step exactly, including the tokenizer, the sign convention of each direction and the tie-breaking order, so that $\operatorname{build}$ run with the reference implementation is deterministic, as Proposition 1 requires. Independent implementations agree on everything except the basis, which the format therefore ships rather than asks readers to recompute.
+The index is a small latent semantic index [@deerwester1990indexing], fitted on the shared texts only. It counts the words of each shared item, weights each word $j$ by $w_j = 1 + \ln\bigl((1 + N)/(1 + d_j)\bigr)$, where $N$ is the number of shared items and $d_j$ the number that contain the word, so that rare words count more than common ones [@salton1988term], and keeps the $r$ strongest directions of the weighted counts, found by singular value decomposition. A text's vector is its weighted word counts projected onto those directions and scaled to unit length, and the similarity in (1) is the cosine of two vectors. The specification gives every step exactly, including the tokenizer, the sign convention of each direction and the tie-breaking order, so that $\mathrm{build}$ run with the reference implementation is deterministic, as Proposition 1 requires. Independent implementations agree on everything except the basis, which the format therefore ships rather than asks readers to recompute.
 
 Latent semantic analysis was itself proposed as a model of how people acquire the meaning of words [@landauer1997solution]. For this format it has three practical advantages: the index is small enough to ship inside the file, it needs no model download or network connection, and the reference implementation recomputes every number in it from the shipped text, which is what makes the rebuild check of Proposition 1 possible.
 
@@ -167,7 +167,7 @@ A reader accepts a file only if five checks pass.
 | Closed fit | refitting on the shipped texts gives the same vocabulary, and weights within $10^{-6}$ | an index trained on private text |
 | Pin | the file's hash is listed as published in the release registry, and a byte-for-byte rebuild from its reviewed rules matches it | files that skipped review, and the hidden bits of Proposition 1 |
 
-Proposition 1 rests on these checks. The byte-for-byte rebuild in the pin check establishes $F = \operatorname{build}(S_F)$ in full; replay and closed fit establish it for any reader except for the basis of the index, which readers do not recompute. None of these checks is a privacy guarantee. Together they show that the file contains its stated text and nothing hidden. Whether that text should have been shared is the owner's decision, $\operatorname{clear}$.
+Proposition 1 rests on these checks. The byte-for-byte rebuild in the pin check establishes $F = \mathrm{build}(S_F)$ in full; replay and closed fit establish it for any reader except for the basis of the index, which readers do not recompute. None of these checks is a privacy guarantee. Together they show that the file contains its stated text and nothing hidden. Whether that text should have been shared is the owner's decision, $\mathrm{clear}$.
 
 ## 5.4 Interoperability and use by others
 
@@ -177,7 +177,7 @@ Independent readers in Python and JavaScript open the same bytes and agree in pr
 
 ## 5.5 One global memory
 
-Section 3.4 describes one person's file read by another. The model extends to many contributors. Let $S_1, \dots, S_n$ be the shared states of $n$ people. Their union $S = S_1 \cup \dots \cup S_n$ is again a shared state: each of its items was generalized and cleared by its owner, and none carries context. The repository keeps this union as a pool of cards, one file per item, and builds one global file $F = \operatorname{build}(S)$ from the pool alone. Proposition 1 applies unchanged. Every reader recalls the same items from $F$, and $F$ depends on each person's photographic state $P_i$ only through $S_i$.
+Section 3.4 describes one person's file read by another. The model extends to many contributors. Let $S_1, \dots, S_n$ be the shared states of $n$ people. Their union $S = S_1 \cup \dots \cup S_n$ is again a shared state: each of its items was generalized and cleared by its owner, and none carries context. The repository keeps this union as a pool of cards, one file per item, and builds one global file $F = \mathrm{build}(S)$ from the pool alone. Proposition 1 applies unchanged. Every reader recalls the same items from $F$, and $F$ depends on each person's photographic state $P_i$ only through $S_i$.
 
 People add cards through pull requests. An automated check refuses identifier shapes, first-person and dated wording, copies of cards already in the pool, and changes to existing cards, and a maintainer then reads each new card. A contribution therefore passes the same two gates as a personal release: a mechanical pass and a human decision. Each card is named by a fingerprint of its words, and the global file records no author, date or grouping, so the file does not say which items came from whom. The pull request does: it is public and shows the contributor's account. A contribution is de-identified, not anonymous. In the terms of Section 3.6, pooling leaves the crowd size $k(m)$ of every item unchanged. What it removes is the grouping that would let a reader combine one person's items into a distinctive set, and it removes that grouping only from the file, not from the repository's history.
 
@@ -199,11 +199,11 @@ After the methods above were in place, the first author's own memory packages we
 | lint findings on the raw import (dates, capitalized names, length, instruction-shaped text, web addresses, numbers, emails) | 1,243 across 307 records |
 | redaction placeholders inserted by the mechanical pass | 2,418 (names 1,489; dates 598; amounts 184; web addresses 66; numbers 38; emails 37) |
 
-Two observations follow. First, the raw material is mostly biography. Identities, roles, projects, counterparts and events make up most records, and only a minority describe how the person works. Finding that minority is the gist step of (3). Second, mechanical redaction touched nearly every record and still left each one recognizable as a story. That is the empirical case for keeping $\operatorname{clear}$ a human decision. The proposal step, in which an assistant drafts candidate rules for the owner to accept or reject, and the owner's decisions will be reported in the next revision.
+Two observations follow. First, the raw material is mostly biography. Identities, roles, projects, counterparts and events make up most records, and only a minority describe how the person works. Finding that minority is the gist step of (3). Second, mechanical redaction touched nearly every record and still left each one recognizable as a story. That is the empirical case for keeping $\mathrm{clear}$ a human decision. The proposal step, in which an assistant drafts candidate rules for the owner to accept or reject, and the owner's decisions will be reported in the next revision.
 
 # 8. Conclusion
 
-A person's memory has two parts that travel differently. The record of what happened identifies them and the people around them. What they learned can be stated so that it identifies no one. The model in Section 3 names the step between the two, $S = \operatorname{clear}(\operatorname{gist}(P))$, and Proposition 1 shows that a file built from $S$ alone is a function of $S$: every reader recalls the same items from it, and it reveals nothing about the private history that the shared text does not. The open questions are empirical: how much of a working practice survives the step, and whether people and agents who share it decide better.
+A person's memory has two parts that travel differently. The record of what happened identifies them and the people around them. What they learned can be stated so that it identifies no one. The model in Section 3 names the step between the two, $S = \mathrm{clear}(\mathrm{gist}(P))$, and Proposition 1 shows that a file built from $S$ alone is a function of $S$: every reader recalls the same items from it, and it reveals nothing about the private history that the shared text does not. The open questions are empirical: how much of a working practice survives the step, and whether people and agents who share it decide better.
 
 **Software availability.** Source code, specifications and the example edition are at <https://github.com/sensein/Deidentified-Memory-Registry>. The code is released under the MIT License and the example memory file under CC0.
 
